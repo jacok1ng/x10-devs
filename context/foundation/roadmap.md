@@ -127,13 +127,13 @@ Foundations poniżej zakładają, że to jest obecne i NIE odtwarzają tego od n
 
 ## Backlog Handoff
 
-| Roadmap ID | Change ID               | Suggested issue title                                 | Ready for `/10x-plan` | GitHub Issue | Notes                                                                   |
-| ---------- | ----------------------- | ----------------------------------------------------- | --------------------- | ------------ | ----------------------------------------------------------------------- |
-| F-01       | supabase-schema-as-code | Set up Supabase migrations (schema-as-code)           | yes                   | [#2](https://github.com/jacok1ng/x10-devs/issues/2) | Run `/10x-plan supabase-schema-as-code`                                 |
-| S-01       | supabase-auth           | User sign-in / sign-out via Supabase                  | no                    | [#3](https://github.com/jacok1ng/x10-devs/issues/3) (closed) | Już zaimplementowane bezpośrednio (poza `/10x-plan`) — nic do zrobienia |
-| S-02       | profile-data-entry      | Profile data entry (distance, level, goal, race date) | no                    | [#4](https://github.com/jacok1ng/x10-devs/issues/4) | Czeka na F-01                                                           |
-| S-03       | generate-training-plan  | Generate & view weekly training plan                  | no                    | [#6](https://github.com/jacok1ng/x10-devs/issues/6) | Zablokowane — patrz Open Roadmap Questions #1 ([#5](https://github.com/jacok1ng/x10-devs/issues/5)) |
-| S-04       | log-training-session    | Log a completed training session                      | no                    | [#7](https://github.com/jacok1ng/x10-devs/issues/7) | Czeka na S-03                                                           |
+| Roadmap ID | Change ID               | Suggested issue title                                 | Ready for `/10x-plan` | GitHub Issue                                                 | Notes                                                                                               |
+| ---------- | ----------------------- | ----------------------------------------------------- | --------------------- | ------------------------------------------------------------ | --------------------------------------------------------------------------------------------------- |
+| F-01       | supabase-schema-as-code | Set up Supabase migrations (schema-as-code)           | yes                   | [#2](https://github.com/jacok1ng/x10-devs/issues/2)          | Run `/10x-plan supabase-schema-as-code`                                                             |
+| S-01       | supabase-auth           | User sign-in / sign-out via Supabase                  | no                    | [#3](https://github.com/jacok1ng/x10-devs/issues/3) (closed) | Już zaimplementowane bezpośrednio (poza `/10x-plan`) — nic do zrobienia                             |
+| S-02       | profile-data-entry      | Profile data entry (distance, level, goal, race date) | no                    | [#4](https://github.com/jacok1ng/x10-devs/issues/4)          | Czeka na F-01                                                                                       |
+| S-03       | generate-training-plan  | Generate & view weekly training plan                  | no                    | [#6](https://github.com/jacok1ng/x10-devs/issues/6)          | Zablokowane — patrz Open Roadmap Questions #1 ([#5](https://github.com/jacok1ng/x10-devs/issues/5)) |
+| S-04       | log-training-session    | Log a completed training session                      | no                    | [#7](https://github.com/jacok1ng/x10-devs/issues/7)          | Czeka na S-03                                                                                       |
 
 GitHub milestone: [M-1](https://github.com/jacok1ng/x10-devs/milestone/1). Labels: `roadmap`, `type:foundation`/`type:slice`/`type:question`, `status:ready`/`status:proposed`/`status:blocked` (closed state conveys `done`).
 
