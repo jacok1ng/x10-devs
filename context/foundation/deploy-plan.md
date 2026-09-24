@@ -29,7 +29,7 @@ on the existing repo, and Supabase as the FR-005 auth backend.
 **Phase D — Verification**
 
 - [x] `npm run lint` and `npm run typecheck` pass
-- [ ] Test PR confirms `ci.yml` runs green on GitHub
+- [x] Test PR confirms `ci.yml` runs green on GitHub
 - [x] Expo Go: sign up → instant login (no confirmation email) → sign out → sign back in
 - [ ] Two test users confirm RLS blocks cross-user `profiles` reads
 
