@@ -217,22 +217,22 @@ The new-fields migration was applied by pasting its SQL directly into the Supaba
 
 #### Automated
 
-- [x] 1.1 `supabase/config.toml` and `supabase/migrations/*_add_profile_fields.sql` exist in the repo
-- [x] 1.2 `npm run typecheck` passes
-- [x] 1.3 `npm run lint` passes
+- [x] 1.1 `supabase/config.toml` and `supabase/migrations/*_add_profile_fields.sql` exist in the repo — c504055
+- [x] 1.2 `npm run typecheck` passes — c504055
+- [x] 1.3 `npm run lint` passes — c504055
 
 #### Manual
 
-- [x] 1.4 New-fields migration SQL run directly in the Supabase Dashboard SQL Editor (no CLI)
-- [x] 1.5 Dashboard confirms the 5 new nullable columns and an insert RLS policy on `profiles`
+- [x] 1.4 New-fields migration SQL run directly in the Supabase Dashboard SQL Editor (no CLI) — c504055
+- [x] 1.5 Dashboard confirms the 5 new nullable columns and an insert RLS policy on `profiles` — c504055
 
 ### Phase 2: Profile data layer
 
 #### Automated
 
-- [ ] 2.1 `npm run typecheck` passes
-- [ ] 2.2 `npm run lint` passes
-- [ ] 2.3 `src/types/profile.ts` and `src/hooks/use-profile.ts` exist and export the documented shapes
+- [x] 2.1 `npm run typecheck` passes
+- [x] 2.2 `npm run lint` passes
+- [x] 2.3 `src/types/profile.ts` and `src/hooks/use-profile.ts` exist and export the documented shapes
 
 ### Phase 3: Profile screen UI and navigation
 
