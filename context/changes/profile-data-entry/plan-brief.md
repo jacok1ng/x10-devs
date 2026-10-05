@@ -16,17 +16,17 @@ A logged-in user opens a "Profile" tab, sees their existing data pre-filled (or 
 
 ## Key Decisions Made
 
-| Decision | Choice | Why (1 sentence) | Source |
-| --- | --- | --- | --- |
-| F-01 gap handling | Author migrations in-repo; human applies via Supabase CLI | Resolves the schema-as-code prerequisite without putting DB credentials in agent hands | Plan |
-| Experience level values | 3-tier: Beginner / Intermediate / Advanced | Matches typical running-app taxonomy, enough granularity for S-03's per-level progression rule | Plan |
-| Goal distance shape | Preset picker (5K/10K/Half/Marathon) + Custom km input | Covers common cases with structured data, keeps an escape hatch for unusual goals | Plan |
-| Race date validation | Must be ≥7 days in the future | A shorter horizon leaves no room for a real progression plan in S-03 | Plan |
-| Mileage validation | Non-negative, ≤300 km/week | Catches fat-finger input while still allowing complete beginners (0 km) | Plan |
-| Edit flow | Single form, pre-filled if a profile exists, saved via upsert | Matches "wprowadzić i edytować" (enter AND edit) from the roadmap outcome text | Plan |
-| Navigation | New "Profile" tab (SF Symbol / Material Symbol icon, no new image asset) | Consistent, discoverable entry point matching the existing tab pattern | Plan |
-| Validation UX | Inline per-field errors, Save disabled until all valid | Satisfies FR-001's format-validation guardrail with fast feedback | Plan |
-| DB columns | Nullable + CHECK constraints (not `NOT NULL`) | Lets a profile row exist partially-filled between signup and first save; app layer enforces completeness | Plan |
+| Decision                | Choice                                                                   | Why (1 sentence)                                                                                         | Source |
+| ----------------------- | ------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- | ------ |
+| F-01 gap handling       | Author migrations in-repo; human applies via Supabase CLI                | Resolves the schema-as-code prerequisite without putting DB credentials in agent hands                   | Plan   |
+| Experience level values | 3-tier: Beginner / Intermediate / Advanced                               | Matches typical running-app taxonomy, enough granularity for S-03's per-level progression rule           | Plan   |
+| Goal distance shape     | Preset picker (5K/10K/Half/Marathon) + Custom km input                   | Covers common cases with structured data, keeps an escape hatch for unusual goals                        | Plan   |
+| Race date validation    | Must be ≥7 days in the future                                            | A shorter horizon leaves no room for a real progression plan in S-03                                     | Plan   |
+| Mileage validation      | Non-negative, ≤300 km/week                                               | Catches fat-finger input while still allowing complete beginners (0 km)                                  | Plan   |
+| Edit flow               | Single form, pre-filled if a profile exists, saved via upsert            | Matches "wprowadzić i edytować" (enter AND edit) from the roadmap outcome text                           | Plan   |
+| Navigation              | New "Profile" tab (SF Symbol / Material Symbol icon, no new image asset) | Consistent, discoverable entry point matching the existing tab pattern                                   | Plan   |
+| Validation UX           | Inline per-field errors, Save disabled until all valid                   | Satisfies FR-001's format-validation guardrail with fast feedback                                        | Plan   |
+| DB columns              | Nullable + CHECK constraints (not `NOT NULL`)                            | Lets a profile row exist partially-filled between signup and first save; app layer enforces completeness | Plan   |
 
 ## Scope
 
@@ -40,11 +40,11 @@ Three independently-verifiable phases: (1) SQL migrations authored by the agent,
 
 ## Phases at a Glance
 
-| Phase | What it delivers | Key risk |
-| --- | --- | --- |
+| Phase                      | What it delivers                                                       | Key risk                                                                                           |
+| -------------------------- | ---------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------- |
 | 1. Supabase schema as code | Migration files + applied schema change (4 new columns, insert policy) | Missing RLS insert policy silently blocks every save (`42501`) if not caught during Phase 1 review |
-| 2. Profile data layer | `ProfileRow` types + `use-profile` hook (get/upsert) | None significant — thin wrapper over Supabase client |
-| 3. Profile screen UI | Form screen + Profile tab in both native and web layouts | Web has no drop-in date picker — needs a genuine platform-split component, not a shared one |
+| 2. Profile data layer      | `ProfileRow` types + `use-profile` hook (get/upsert)                   | None significant — thin wrapper over Supabase client                                               |
+| 3. Profile screen UI       | Form screen + Profile tab in both native and web layouts               | Web has no drop-in date picker — needs a genuine platform-split component, not a shared one        |
 
 **Prerequisites:** a Supabase project reference and CLI access for the human to run `supabase login`/`link`/`db pull`/`db push` in Phase 1.
 **Estimated effort:** ~1 solo session across 3 phases, in line with the project's 1-week/after-hours MVP timeline.

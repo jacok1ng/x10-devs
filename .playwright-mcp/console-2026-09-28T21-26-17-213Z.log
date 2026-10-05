@@ -1,0 +1,2 @@
+[    3900ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_RESET @ http://localhost:8081/node_modules/expo-router/entry.bundle?platform=web&dev=true&hot=false&lazy=true&transform.routerRoot=src%2Fapp&transform.reactCompiler=true:0
+[    3904ms] [ERROR] Failed to load resource: net::ERR_CONNECTION_REFUSED @ http://localhost:8081/favicon.ico:0

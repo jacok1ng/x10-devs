@@ -8,7 +8,7 @@ Give a logged-in user a screen to enter and later edit their running profile —
 
 - The `profiles` table exists in Supabase, created manually in the SQL editor: only `id` (FK to `auth.users.id`) plus RLS restricting `select`/`update` to `auth.uid() = id` ([deploy-plan.md](../../foundation/deploy-plan.md)). No other columns exist.
 - F-01 (`supabase-schema-as-code`), the roadmap prerequisite that would normally introduce migration tooling, has not been implemented — there is no `supabase/` folder, no migration files, and no `supabase` CLI dependency in the repo.
-- No profile screen or data-access code exists yet. [src/app/(app)/index.tsx](../../../src/app/(app)/index.tsx) and [explore.tsx](../../../src/app/(app)/explore.tsx) are still unmodified Expo starter boilerplate; this is the first real feature screen built on top of auth (S-01, done).
+- No profile screen or data-access code exists yet. [src/app/(app)/index.tsx](<../../../src/app/(app)/index.tsx>) and [explore.tsx](<../../../src/app/(app)/explore.tsx>) are still unmodified Expo starter boilerplate; this is the first real feature screen built on top of auth (S-01, done).
 - Auth session/state pattern to mirror: [src/hooks/use-auth.tsx](../../../src/hooks/use-auth.tsx) (context + hook wrapping `src/lib/supabase.ts`).
 - Form UI pattern to mirror: [src/app/sign-in.tsx](../../../src/app/sign-in.tsx) (`ThemedView type="backgroundElement"` card, `TextInput` + `useTheme()` colors, `Pressable` submit, `Spacing` tokens, single `error` state).
 - Navigation pattern: [src/components/app-tabs.tsx](../../../src/components/app-tabs.tsx) (native, `expo-router/unstable-native-tabs`, image-based `NativeTabs.Trigger.Icon`) and its web counterpart [app-tabs.web.tsx](../../../src/components/app-tabs.web.tsx) (headless `Tabs`/`TabTrigger`, text-label buttons).
@@ -16,7 +16,7 @@ Give a logged-in user a screen to enter and later edit their running profile —
 
 ### Key Discoveries:
 
-- `deploy-plan.md` line 26 confirms the *only* documented column on `profiles` today is `id` — the baseline migration must be generated from the live schema (`supabase db pull`), not hand-authored from this note, in case anything undocumented exists.
+- `deploy-plan.md` line 26 confirms the _only_ documented column on `profiles` today is `id` — the baseline migration must be generated from the live schema (`supabase db pull`), not hand-authored from this note, in case anything undocumented exists.
 - `expo-router/unstable-native-tabs`'s `NativeTabs.Trigger.Icon` supports `sf`/`md` (SF Symbols / Material Symbols) props as an alternative to `src={require(...)}` images — no new PNG asset is needed for a new tab (per `docs.expo.dev/router/advanced/native-tabs`).
 - The universal `@expo/ui` `Picker` (`import { Picker } from '@expo/ui'`) renders on web too, unlike the community `DateTimePicker` drop-in, so the race-date field needs a native/web platform split (matching the existing `.tsx`/`.web.tsx` convention already used for `app-tabs` and `animated-icon`).
 
@@ -42,7 +42,7 @@ Three phases, each independently verifiable: (1) capture the schema change as a 
 ## Critical Implementation Details
 
 - **RLS insert policy gap**: the documented baseline only mentions `select`/`update` policies on `profiles`. The new-fields migration wraps its `create policy ... for insert` in a `do $$ ... end $$` block that checks `pg_policies` first, so it only adds the policy if one doesn't already exist — without it, the upsert in Phase 2/3 would fail with a `42501` permission-denied error the first time a user saves.
-- **Nullable columns, not `NOT NULL`**: the new columns must be nullable with CHECK constraints that explicitly permit `NULL` (e.g. `check (current_mileage_km is null or (current_mileage_km >= 0 and current_mileage_km <= 300))`). This lets a `profiles` row exist in a partially-filled state between signup and first save, while the app layer (Phase 3's submit-disabled validation) is what actually requires all fields before persisting a *complete* profile.
+- **Nullable columns, not `NOT NULL`**: the new columns must be nullable with CHECK constraints that explicitly permit `NULL` (e.g. `check (current_mileage_km is null or (current_mileage_km >= 0 and current_mileage_km <= 300))`). This lets a `profiles` row exist in a partially-filled state between signup and first save, while the app layer (Phase 3's submit-disabled validation) is what actually requires all fields before persisting a _complete_ profile.
 - **Web has no drop-in date picker**: `@expo/ui/community/datetime-picker` is iOS/Android only. The race-date field needs a `race-date-field.tsx` (native) / `race-date-field.web.tsx` (web, plain `<input type="date">`) platform split, following the existing `app-tabs.tsx`/`.web.tsx` convention — not a single shared component.
 
 ## Phase 1: Supabase schema as code (profiles fields)
@@ -68,6 +68,7 @@ Stand up minimal `supabase/` migration tooling and capture the schema change nee
 **Intent**: Add the four FR-001 fields as nullable columns with validating CHECK constraints, and add the missing RLS `insert` policy if one doesn't already exist.
 
 **Contract**: `ALTER TABLE profiles ADD COLUMN` for:
+
 - `experience_level text` — `check (experience_level is null or experience_level in ('beginner', 'intermediate', 'advanced'))`
 - `current_mileage_km numeric` — `check (current_mileage_km is null or (current_mileage_km >= 0 and current_mileage_km <= 300))`
 - `goal_type text` — `check (goal_type is null or goal_type in ('5k', '10k', 'half_marathon', 'marathon', 'custom'))`
@@ -76,7 +77,7 @@ Stand up minimal `supabase/` migration tooling and capture the schema change nee
 
 All columns nullable, no default. The `create policy "profiles_insert_own" ...` statement is wrapped in a `do $$ ... end $$` block that checks `pg_policies` first, so it's a no-op if an insert policy already exists — no manual inspection needed before applying.
 
-> **ADAPT (mid-implementation, Phase 1):** the plan originally called for `supabase link` + `supabase db pull` to generate a separate baseline migration and `supabase db push` to apply this one via CLI. The user does not want to use the Supabase CLI at all. Adapted to: no baseline migration file (dropped from scope — the CLI was the only mechanism that would have produced it); this migration's SQL was applied directly by the human pasting it into the Supabase Dashboard's SQL Editor, exactly like the original `profiles` table was created. The migration file above remains in the repo as a record of the change, but it was not applied *through* the CLI — the dashboard run is the source of truth for what's actually live.
+> **ADAPT (mid-implementation, Phase 1):** the plan originally called for `supabase link` + `supabase db pull` to generate a separate baseline migration and `supabase db push` to apply this one via CLI. The user does not want to use the Supabase CLI at all. Adapted to: no baseline migration file (dropped from scope — the CLI was the only mechanism that would have produced it); this migration's SQL was applied directly by the human pasting it into the Supabase Dashboard's SQL Editor, exactly like the original `profiles` table was created. The migration file above remains in the repo as a record of the change, but it was not applied _through_ the CLI — the dashboard run is the source of truth for what's actually live.
 
 ### Success Criteria:
 
@@ -230,17 +231,17 @@ The new-fields migration was applied by pasting its SQL directly into the Supaba
 
 #### Automated
 
-- [x] 2.1 `npm run typecheck` passes
-- [x] 2.2 `npm run lint` passes
-- [x] 2.3 `src/types/profile.ts` and `src/hooks/use-profile.ts` exist and export the documented shapes
+- [x] 2.1 `npm run typecheck` passes — 12f1c93
+- [x] 2.2 `npm run lint` passes — 12f1c93
+- [x] 2.3 `src/types/profile.ts` and `src/hooks/use-profile.ts` exist and export the documented shapes — 12f1c93
 
 ### Phase 3: Profile screen UI and navigation
 
 #### Automated
 
-- [ ] 3.1 `npm run typecheck` passes
-- [ ] 3.2 `npm run lint` passes
-- [ ] 3.3 `src/app/(app)/profile.tsx` exists; both tab-layout files include a "Profile" tab trigger
+- [x] 3.1 `npm run typecheck` passes
+- [x] 3.2 `npm run lint` passes
+- [x] 3.3 `src/app/(app)/profile.tsx` exists; both tab-layout files include a "Profile" tab trigger
 
 #### Manual
 

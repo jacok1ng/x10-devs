@@ -298,17 +298,17 @@ New tables only — no existing data to backfill. Applied the same way as `profi
 
 #### Automated
 
-- [x] 3.1 `npm run typecheck` passes
-- [x] 3.2 `npm run lint` passes
-- [x] 3.3 `src/hooks/use-training-plan.ts` exists and exports the documented shape
+- [x] 3.1 `npm run typecheck` passes — 7b3b7c2
+- [x] 3.2 `npm run lint` passes — 7b3b7c2
+- [x] 3.3 `src/hooks/use-training-plan.ts` exists and exports the documented shape — 7b3b7c2
 
 ### Phase 4: Summary screen and calendar
 
 #### Automated
 
-- [ ] 4.1 `npm run typecheck` passes
-- [ ] 4.2 `npm run lint` passes
-- [ ] 4.3 `src/app/(app)/calendar.tsx` exists; both tab-layout files include a "Calendar" tab trigger
+- [x] 4.1 `npm run typecheck` passes
+- [x] 4.2 `npm run lint` passes
+- [x] 4.3 `src/app/(app)/calendar.tsx` exists; both tab-layout files include a "Calendar" tab trigger
 
 #### Manual
 

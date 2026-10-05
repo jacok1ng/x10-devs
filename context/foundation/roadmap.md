@@ -3,7 +3,7 @@ project: Runing Adjuster
 version: 1
 status: draft
 created: 2026-09-24
-updated: 2026-09-24
+updated: 2026-10-05
 prd_version: 1
 main_goal: speed
 top_blocker: capacity
@@ -39,13 +39,13 @@ Początkujący biegacze nie wiedzą, od ilu kilometrów zacząć ani czy ich wyn
 
 ## At a glance
 
-| ID   | Change ID               | Outcome (user can …)                                                                                    | Prerequisites | PRD refs                 | Status   |
-| ---- | ----------------------- | ------------------------------------------------------------------------------------------------------- | ------------- | ------------------------ | -------- |
-| F-01 | supabase-schema-as-code | (foundation) zmiany schematu Supabase idą przez wersjonowane migracje, nie ręczne edycje w SQL editorze | —             | NFR (prywatność profilu) | ready    |
-| S-01 | supabase-auth           | użytkownik może się zalogować i wylogować                                                               | —             | FR-005                   | done     |
-| S-02 | profile-data-entry      | użytkownik może wprowadzić i edytować dane profilu (kilometraż, poziom, cel/dystans, data zawodów)      | S-01, F-01    | FR-001                   | proposed |
-| S-03 | generate-training-plan  | użytkownik generuje plan treningowy i widzi go jako podsumowanie + kalendarz                            | S-02, F-01    | FR-002, FR-006, US-01    | blocked  |
-| S-04 | log-training-session    | użytkownik loguje odbyty trening (opcjonalne pola, np. tempo) i go zatwierdza                           | S-03, F-01    | FR-004                   | proposed |
+| ID   | Change ID               | Outcome (user can …)                                                                                    | Prerequisites | PRD refs                 | Status      |
+| ---- | ----------------------- | ------------------------------------------------------------------------------------------------------- | ------------- | ------------------------ | ----------- |
+| F-01 | supabase-schema-as-code | (foundation) zmiany schematu Supabase idą przez wersjonowane migracje, nie ręczne edycje w SQL editorze | —             | NFR (prywatność profilu) | ready       |
+| S-01 | supabase-auth           | użytkownik może się zalogować i wylogować                                                               | —             | FR-005                   | done        |
+| S-02 | profile-data-entry      | użytkownik może wprowadzić i edytować dane profilu (kilometraż, poziom, cel/dystans, data zawodów)      | S-01, F-01    | FR-001                   | in-progress |
+| S-03 | generate-training-plan  | użytkownik generuje plan treningowy i widzi go jako podsumowanie + kalendarz                            | S-02, F-01    | FR-002, FR-006, US-01    | in-progress |
+| S-04 | log-training-session    | użytkownik loguje odbyty trening (opcjonalne pola, np. tempo) i go zatwierdza                           | S-03, F-01    | FR-004                   | in-progress |
 
 ## Baseline
 
@@ -98,7 +98,7 @@ Foundations poniżej zakładają, że to jest obecne i NIE odtwarzają tego od n
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Walidacja formatu danych wejściowych (FR-001) musi obsłużyć błędne dane bez wywalania możliwości wygenerowania planu (guardrail PRD: nigdy brak planu).
-- **Status:** proposed
+- **Status:** in-progress
 
 ### S-03: Użytkownik generuje plan treningowy i widzi go jako podsumowanie + kalendarz
 
@@ -111,7 +111,7 @@ Foundations poniżej zakładają, że to jest obecne i NIE odtwarzają tego od n
 - **Unknowns:**
   - Dokładne wartości procentowe progresji kilometrażu per poziom doświadczenia nie są podane w PRD (`## Business Logic` mówi "procent zależny od poziomu" bez liczb). Owner: user. Block: yes.
 - **Risk:** To najważniejszy przepływ (główne kryterium sukcesu) — błąd w regule progresji uderza we wszystkich użytkowników jednocześnie.
-- **Status:** blocked
+- **Status:** in-progress
 
 ### S-04: Użytkownik loguje odbyty trening i go zatwierdza
 
@@ -123,7 +123,7 @@ Foundations poniżej zakładają, że to jest obecne i NIE odtwarzają tego od n
 - **Blockers:** —
 - **Unknowns:** —
 - **Risk:** Pola muszą pozostać opcjonalne (socratic note przy FR-004) — dodatkowe tarcie po każdym treningu zniechęci do regularnego używania.
-- **Status:** proposed
+- **Status:** in-progress
 
 ## Backlog Handoff
 
