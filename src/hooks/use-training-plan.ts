@@ -8,6 +8,8 @@ import type { TrainingPlanRow, TrainingSessionRow } from "@/types/training-plan"
 import { SESSIONS_PER_WEEK, WEEKLY_INCREASE_PCT } from "@/types/training-plan"
 
 type GeneratePlanResult = { error: string | null }
+type ConfirmSessionInput = { tempo: string | null; notes: string | null }
+type ConfirmSessionResult = { error: string | null }
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
 
@@ -207,6 +209,52 @@ export function useTrainingPlan() {
     }
   }
 
+  async function confirmSession(
+    sessionId: string,
+    input: ConfirmSessionInput,
+  ): Promise<ConfirmSessionResult> {
+    if (!session) {
+      return { error: "Not signed in" }
+    }
+
+    setError(null)
+
+    try {
+      const { data: updatedSession, error: updateError } = await supabase
+        .from("training_sessions")
+        .update({
+          completed_at: new Date().toISOString(),
+          tempo: input.tempo || null,
+          notes: input.notes || null,
+        })
+        .eq("id", sessionId)
+        .eq("user_id", session.user.id)
+        .select("*")
+        .single()
+
+      if (updateError) {
+        setError(updateError.message)
+        return { error: updateError.message }
+      }
+
+      setSessions((currentSessions) =>
+        currentSessions.map((trainingSession) =>
+          trainingSession.id === updatedSession.id
+            ? updatedSession
+            : trainingSession,
+        ),
+      )
+      return { error: null }
+    } catch (confirmError: unknown) {
+      const message =
+        confirmError instanceof Error
+          ? confirmError.message
+          : "Unable to confirm training session"
+      setError(message)
+      return { error: message }
+    }
+  }
+
   return {
     plan: session && plan?.user_id === session.user.id ? plan : null,
     sessions: session
@@ -218,5 +266,6 @@ export function useTrainingPlan() {
       (session ? loadedUserId !== session.user.id : false),
     error: session && loadedUserId === session.user.id ? error : null,
     generatePlan,
+    confirmSession,
   }
 }

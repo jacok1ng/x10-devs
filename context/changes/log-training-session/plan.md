@@ -175,9 +175,9 @@ New nullable columns only — no existing data to backfill, no RLS changes. Appl
 
 #### Automated
 
-- [x] 1.1 `supabase/migrations/20261005100000_add_session_log_fields.sql` exists in the repo
-- [x] 1.2 `npm run typecheck` passes
-- [x] 1.3 `npm run lint` passes
+- [x] 1.1 `supabase/migrations/20261005100000_add_session_log_fields.sql` exists in the repo — 38ce37f
+- [x] 1.2 `npm run typecheck` passes — 38ce37f
+- [x] 1.3 `npm run lint` passes — 38ce37f
 
 #### Manual
 
@@ -188,9 +188,9 @@ New nullable columns only — no existing data to backfill, no RLS changes. Appl
 
 #### Automated
 
-- [ ] 2.1 `npm run typecheck` passes
-- [ ] 2.2 `npm run lint` passes
-- [ ] 2.3 `useTrainingPlan()` exports `confirmSession`; `TrainingSessionRow` includes the three new fields
+- [x] 2.1 `npm run typecheck` passes
+- [x] 2.2 `npm run lint` passes
+- [x] 2.3 `useTrainingPlan()` exports `confirmSession`; `TrainingSessionRow` includes the three new fields
 
 ### Phase 3: Confirm interaction in Calendar
 

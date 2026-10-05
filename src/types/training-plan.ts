@@ -41,4 +41,7 @@ export type TrainingSessionRow = {
   week_number: number
   session_date: string
   distance_km: number
+  completed_at: string | null
+  tempo: string | null
+  notes: string | null
 }
