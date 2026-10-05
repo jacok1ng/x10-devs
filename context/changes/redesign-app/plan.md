@@ -386,19 +386,19 @@ Not applicable — no data model or schema changes. `ThemedText`'s `type` prop v
 
 #### Automated
 
-- [x] 1.1 Lint passes: `npm run lint`
-- [x] 1.2 Type checking passes: `npm run typecheck`
+- [x] 1.1 Lint passes: `npm run lint` — de4634f
+- [x] 1.2 Type checking passes: `npm run typecheck` — de4634f
 
 #### Manual
 
-- [x] 1.3 Launching the app in Expo Go shows the new splash background color before the animated splash overlay takes over
+- [x] 1.3 Launching the app in Expo Go shows the new splash background color before the animated splash overlay takes over — de4634f
 
 ### Phase 2: Core components
 
 #### Automated
 
-- [ ] 2.1 Lint passes: `npm run lint`
-- [ ] 2.2 Type checking passes: `npm run typecheck`
+- [x] 2.1 Lint passes: `npm run lint`
+- [x] 2.2 Type checking passes: `npm run typecheck`
 
 #### Manual
 
