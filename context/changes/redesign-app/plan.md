@@ -408,24 +408,24 @@ Not applicable — no data model or schema changes. `ThemedText`'s `type` prop v
 
 #### Automated
 
-- [x] 3.1 Lint passes: `npm run lint`
-- [x] 3.2 Type checking passes: `npm run typecheck`
-- [x] 3.3 No remaining references to deleted files/symbols: `grep -rn "app-tabs.web\|HintRow\|ExternalLink\|animated-icon.web\|race-date-field.web" src/ AGENTS.md` returns nothing
+- [x] 3.1 Lint passes: `npm run lint` — 02a0c88
+- [x] 3.2 Type checking passes: `npm run typecheck` — 02a0c88
+- [x] 3.3 No remaining references to deleted files/symbols: `grep -rn "app-tabs.web\|HintRow\|ExternalLink\|animated-icon.web\|race-date-field.web" src/ AGENTS.md` returns nothing — 02a0c88
 
 #### Manual
 
-- [x] 3.4 Tab bar (Home/Profile/Calendar) renders with the new accent color and a consistent icon on all three tabs, in both light and dark mode, on iOS and Android
+- [x] 3.4 Tab bar (Home/Profile/Calendar) renders with the new accent color and a consistent icon on all three tabs, in both light and dark mode, on iOS and Android — 02a0c88
 
 ### Phase 4: Sign-in screen
 
 #### Automated
 
-- [ ] 4.1 Lint passes: `npm run lint`
-- [ ] 4.2 Type checking passes: `npm run typecheck`
+- [x] 4.1 Lint passes: `npm run lint`
+- [x] 4.2 Type checking passes: `npm run typecheck`
 
 #### Manual
 
-- [ ] 4.3 Sign in and sign up flows still work end-to-end with the new UI in both light and dark mode
+- [x] 4.3 Sign in and sign up flows still work end-to-end with the new UI in both light and dark mode
 
 ### Phase 5: Home screen
 
