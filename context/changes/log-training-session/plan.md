@@ -181,29 +181,29 @@ New nullable columns only — no existing data to backfill, no RLS changes. Appl
 
 #### Manual
 
-- [ ] 1.4 Migration SQL run directly in the Supabase Dashboard SQL Editor
-- [ ] 1.5 Dashboard confirms the 3 new nullable columns on `training_sessions`
+- [x] 1.4 Migration SQL run directly in the Supabase Dashboard SQL Editor
+- [x] 1.5 Dashboard confirms the 3 new nullable columns on `training_sessions`
 
 ### Phase 2: Confirm-session data layer
 
 #### Automated
 
-- [x] 2.1 `npm run typecheck` passes
-- [x] 2.2 `npm run lint` passes
-- [x] 2.3 `useTrainingPlan()` exports `confirmSession`; `TrainingSessionRow` includes the three new fields
+- [x] 2.1 `npm run typecheck` passes — c479172
+- [x] 2.2 `npm run lint` passes — c479172
+- [x] 2.3 `useTrainingPlan()` exports `confirmSession`; `TrainingSessionRow` includes the three new fields — c479172
 
 ### Phase 3: Confirm interaction in Calendar
 
 #### Automated
 
-- [ ] 3.1 `npm run typecheck` passes
-- [ ] 3.2 `npm run lint` passes
-- [ ] 3.3 `src/app/(app)/calendar.tsx` renders expandable session rows wired to `confirmSession`
+- [x] 3.1 `npm run typecheck` passes
+- [x] 3.2 `npm run lint` passes
+- [x] 3.3 `src/app/(app)/calendar.tsx` renders expandable session rows wired to `confirmSession`
 
 #### Manual
 
-- [ ] 3.4 Tapping a session expands it with tempo/notes inputs and a Confirm button
-- [ ] 3.5 Confirming with empty fields succeeds and shows "Confirmed"
-- [ ] 3.6 Confirming with filled fields persists and pre-fills on reopen
-- [ ] 3.7 Re-confirming overwrites previous values (no duplicates/history)
-- [ ] 3.8 Past-week and future-week sessions can both be confirmed
+- [x] 3.4 Tapping a session expands it with tempo/notes inputs and a Confirm button
+- [x] 3.5 Confirming with empty fields succeeds and shows "Confirmed"
+- [x] 3.6 Confirming with filled fields persists and pre-fills on reopen
+- [x] 3.7 Re-confirming overwrites previous values (no duplicates/history)
+- [x] 3.8 Past-week and future-week sessions can both be confirmed
