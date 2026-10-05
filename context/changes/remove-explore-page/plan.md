@@ -202,20 +202,20 @@ None — no data model or backend changes. `.expo/types/router.d.ts` (gitignored
 
 #### Automated
 
-- [x] 2.1 `npm run typecheck` passes
-- [x] 2.2 `npm run lint` passes
-- [x] 2.3 `src/app/(app)/explore.tsx` no longer exists
-- [x] 2.4 Neither `app-tabs.tsx` nor `app-tabs.web.tsx` contains the string `explore`
+- [x] 2.1 `npm run typecheck` passes — eaa48ea
+- [x] 2.2 `npm run lint` passes — eaa48ea
+- [x] 2.3 `src/app/(app)/explore.tsx` no longer exists — eaa48ea
+- [x] 2.4 Neither `app-tabs.tsx` nor `app-tabs.web.tsx` contains the string `explore` — eaa48ea
 
 #### Manual
 
-- [x] 2.5 On native (Expo Go) and web, the bottom tab bar shows only Home, Profile, and Calendar
+- [x] 2.5 On native (Expo Go) and web, the bottom tab bar shows only Home, Profile, and Calendar — eaa48ea
 
 ### Phase 3: Delete orphaned boilerplate
 
 #### Automated
 
-- [ ] 3.1 `npm run typecheck` passes
-- [ ] 3.2 `npm run lint` passes
-- [ ] 3.3 Workspace-wide search for `Collapsible` and `WebBadge` imports returns no results
-- [ ] 3.4 The listed image files no longer exist
+- [x] 3.1 `npm run typecheck` passes
+- [x] 3.2 `npm run lint` passes
+- [x] 3.3 Workspace-wide search for `Collapsible` and `WebBadge` imports returns no results
+- [x] 3.4 The listed image files no longer exist
