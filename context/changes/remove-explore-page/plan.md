@@ -190,26 +190,26 @@ None — no data model or backend changes. `.expo/types/router.d.ts` (gitignored
 
 #### Automated
 
-- [x] 1.1 `npm run typecheck` passes
-- [x] 1.2 `npm run lint` passes
+- [x] 1.1 `npm run typecheck` passes — efc0a60
+- [x] 1.2 `npm run lint` passes — efc0a60
 
 #### Manual
 
-- [x] 1.3 A "Sign out" control is visible below Save on the Profile screen
-- [x] 1.4 Tapping it signs the user out and returns them to the sign-in screen
+- [x] 1.3 A "Sign out" control is visible below Save on the Profile screen — efc0a60
+- [x] 1.4 Tapping it signs the user out and returns them to the sign-in screen — efc0a60
 
 ### Phase 2: Remove Explore tab and route
 
 #### Automated
 
-- [ ] 2.1 `npm run typecheck` passes
-- [ ] 2.2 `npm run lint` passes
-- [ ] 2.3 `src/app/(app)/explore.tsx` no longer exists
-- [ ] 2.4 Neither `app-tabs.tsx` nor `app-tabs.web.tsx` contains the string `explore`
+- [x] 2.1 `npm run typecheck` passes
+- [x] 2.2 `npm run lint` passes
+- [x] 2.3 `src/app/(app)/explore.tsx` no longer exists
+- [x] 2.4 Neither `app-tabs.tsx` nor `app-tabs.web.tsx` contains the string `explore`
 
 #### Manual
 
-- [ ] 2.5 On native (Expo Go) and web, the bottom tab bar shows only Home, Profile, and Calendar
+- [x] 2.5 On native (Expo Go) and web, the bottom tab bar shows only Home, Profile, and Calendar
 
 ### Phase 3: Delete orphaned boilerplate
 
