@@ -7,6 +7,7 @@ import { RaceDateField } from "@/components/race-date-field"
 import { ThemedText } from "@/components/themed-text"
 import { ThemedView } from "@/components/themed-view"
 import { MaxContentWidth, Spacing } from "@/constants/theme"
+import { useAuth } from "@/hooks/use-auth"
 import { useProfile } from "@/hooks/use-profile"
 import { useTheme } from "@/hooks/use-theme"
 import {
@@ -25,6 +26,7 @@ function minRaceDate() {
 }
 
 export default function ProfileScreen() {
+  const { signOut } = useAuth()
   const { profile, isLoading, saveProfile } = useProfile()
   const theme = useTheme()
 
@@ -213,6 +215,15 @@ export default function ProfileScreen() {
               ]}
             >
               <ThemedText type="linkPrimary">Save</ThemedText>
+            </Pressable>
+            <Pressable
+              onPress={signOut}
+              style={({ pressed }) => [
+                styles.submitButton,
+                pressed && styles.pressed,
+              ]}
+            >
+              <ThemedText type="linkPrimary">Sign out</ThemedText>
             </Pressable>
           </ThemedView>
         </SafeAreaView>
