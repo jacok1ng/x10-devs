@@ -22,11 +22,11 @@ export default function HomeScreen() {
   const isScreenLoading = isLoading || isProfileLoading
   const isProfileComplete = Boolean(
     profile &&
-      profile.experience_level !== null &&
-      profile.current_mileage_km !== null &&
-      profile.goal_type !== null &&
-      profile.goal_distance_km !== null &&
-      profile.race_date !== null,
+    profile.experience_level !== null &&
+    profile.current_mileage_km !== null &&
+    profile.goal_type !== null &&
+    profile.goal_distance_km !== null &&
+    profile.race_date !== null,
   )
   const actionDisabled = isScreenLoading || isGenerating || !isProfileComplete
   const weekCount = sessions.reduce(
@@ -35,7 +35,9 @@ export default function HomeScreen() {
   )
   const firstWeekSessions = sessions
     .filter((session) => session.week_number === 1)
-    .sort((first, second) => first.session_date.localeCompare(second.session_date))
+    .sort((first, second) =>
+      first.session_date.localeCompare(second.session_date),
+    )
 
   async function handleGeneratePlan() {
     setActionError(null)
@@ -74,7 +76,9 @@ export default function HomeScreen() {
         </ThemedView>
 
         {isScreenLoading ? (
-          <ThemedText themeColor="textSecondary">Loading your plan...</ThemedText>
+          <ThemedText themeColor="textSecondary">
+            Loading your plan...
+          </ThemedText>
         ) : plan ? (
           <>
             <ThemedView type="backgroundElement" style={styles.card}>
@@ -175,11 +179,17 @@ function SummaryRow({ label, value }: { label: string; value: string }) {
   )
 }
 
-function SessionRow({ date, distanceKm }: { date: string; distanceKm: number }) {
+function SessionRow({
+  date,
+  distanceKm,
+}: {
+  date: string
+  distanceKm: number
+}) {
   const sessionDate = new Date(`${date}T12:00:00`)
-  const weekday = new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(
-    sessionDate,
-  )
+  const weekday = new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+  }).format(sessionDate)
 
   return (
     <ThemedView style={styles.sessionRow}>
@@ -204,8 +214,8 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   contentContainer: {
-    flexDirection: 'row',
-    justifyContent: 'center',
+    flexDirection: "row",
+    justifyContent: "center",
   },
   container: {
     maxWidth: MaxContentWidth,
@@ -218,7 +228,7 @@ const styles = StyleSheet.create({
     paddingTop: Spacing.four,
   },
   card: {
-    alignSelf: 'stretch',
+    alignSelf: "stretch",
     padding: Spacing.four,
     gap: Spacing.three,
     borderRadius: Spacing.two,
@@ -227,23 +237,23 @@ const styles = StyleSheet.create({
     gap: Spacing.three,
   },
   summaryRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'flex-start',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "flex-start",
     gap: Spacing.three,
   },
   summaryValue: {
     flexShrink: 1,
-    textAlign: 'right',
+    textAlign: "right",
   },
   sessionRow: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
+    flexDirection: "row",
+    justifyContent: "space-between",
+    alignItems: "center",
     gap: Spacing.three,
   },
   actionButton: {
-    alignItems: 'center',
+    alignItems: "center",
     paddingHorizontal: Spacing.four,
     paddingVertical: Spacing.three,
     borderRadius: Spacing.two,

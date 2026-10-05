@@ -127,95 +127,95 @@ export default function ProfileScreen() {
             Profile
           </ThemedText>
 
-        <ThemedView type="backgroundElement" style={styles.form}>
-          <ThemedText type="smallBold">Current mileage (km/week)</ThemedText>
-          <TextInput
-            value={mileageText}
-            onChangeText={setMileageText}
-            placeholder="e.g. 20"
-            placeholderTextColor={theme.textSecondary}
-            keyboardType="decimal-pad"
-            style={[styles.input, { color: theme.text }]}
-          />
-          {mileageText && !mileageValid ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              Enter a number between 0 and 300.
-            </ThemedText>
-          ) : null}
+          <ThemedView type="backgroundElement" style={styles.form}>
+            <ThemedText type="smallBold">Current mileage (km/week)</ThemedText>
+            <TextInput
+              value={mileageText}
+              onChangeText={setMileageText}
+              placeholder="e.g. 20"
+              placeholderTextColor={theme.textSecondary}
+              keyboardType="decimal-pad"
+              style={[styles.input, { color: theme.text }]}
+            />
+            {mileageText && !mileageValid ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                Enter a number between 0 and 300.
+              </ThemedText>
+            ) : null}
 
-          <ThemedText type="smallBold">Experience level</ThemedText>
-          <Host matchContents={{ vertical: true }} style={styles.host}>
-            <Picker
-              selectedValue={experienceLevel}
-              onValueChange={setExperienceLevel}
+            <ThemedText type="smallBold">Experience level</ThemedText>
+            <Host matchContents={{ vertical: true }} style={styles.host}>
+              <Picker
+                selectedValue={experienceLevel}
+                onValueChange={setExperienceLevel}
+              >
+                <Picker.Item label="Beginner" value="beginner" />
+                <Picker.Item label="Intermediate" value="intermediate" />
+                <Picker.Item label="Advanced" value="advanced" />
+              </Picker>
+            </Host>
+
+            <ThemedText type="smallBold">Goal</ThemedText>
+            <Host matchContents={{ vertical: true }} style={styles.host}>
+              <Picker selectedValue={goalType} onValueChange={setGoalType}>
+                <Picker.Item label="5K" value="5k" />
+                <Picker.Item label="10K" value="10k" />
+                <Picker.Item label="Half Marathon" value="half_marathon" />
+                <Picker.Item label="Marathon" value="marathon" />
+                <Picker.Item label="Custom" value="custom" />
+              </Picker>
+            </Host>
+
+            {goalType === "custom" ? (
+              <>
+                <ThemedText type="smallBold">Goal distance (km)</ThemedText>
+                <TextInput
+                  value={customKmText}
+                  onChangeText={setCustomKmText}
+                  placeholder="e.g. 15"
+                  placeholderTextColor={theme.textSecondary}
+                  keyboardType="decimal-pad"
+                  style={[styles.input, { color: theme.text }]}
+                />
+                {customKmText && !customKmValid ? (
+                  <ThemedText type="small" themeColor="textSecondary">
+                    Enter a number greater than 0.
+                  </ThemedText>
+                ) : null}
+              </>
+            ) : null}
+
+            <ThemedText type="smallBold">Race date</ThemedText>
+            <RaceDateField value={raceDate} onValueChange={setRaceDate} />
+            {raceDate && !raceDateValid ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                Race date must be at least 7 days from today.
+              </ThemedText>
+            ) : null}
+
+            {error ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {error}
+              </ThemedText>
+            ) : null}
+            {savedMessage ? (
+              <ThemedText type="small" themeColor="textSecondary">
+                {savedMessage}
+              </ThemedText>
+            ) : null}
+
+            <Pressable
+              onPress={handleSave}
+              disabled={isSubmitting || !canSave}
+              style={({ pressed }) => [
+                styles.submitButton,
+                pressed && styles.pressed,
+              ]}
             >
-              <Picker.Item label="Beginner" value="beginner" />
-              <Picker.Item label="Intermediate" value="intermediate" />
-              <Picker.Item label="Advanced" value="advanced" />
-            </Picker>
-          </Host>
-
-          <ThemedText type="smallBold">Goal</ThemedText>
-          <Host matchContents={{ vertical: true }} style={styles.host}>
-            <Picker selectedValue={goalType} onValueChange={setGoalType}>
-              <Picker.Item label="5K" value="5k" />
-              <Picker.Item label="10K" value="10k" />
-              <Picker.Item label="Half Marathon" value="half_marathon" />
-              <Picker.Item label="Marathon" value="marathon" />
-              <Picker.Item label="Custom" value="custom" />
-            </Picker>
-          </Host>
-
-          {goalType === "custom" ? (
-            <>
-              <ThemedText type="smallBold">Goal distance (km)</ThemedText>
-              <TextInput
-                value={customKmText}
-                onChangeText={setCustomKmText}
-                placeholder="e.g. 15"
-                placeholderTextColor={theme.textSecondary}
-                keyboardType="decimal-pad"
-                style={[styles.input, { color: theme.text }]}
-              />
-              {customKmText && !customKmValid ? (
-                <ThemedText type="small" themeColor="textSecondary">
-                  Enter a number greater than 0.
-                </ThemedText>
-              ) : null}
-            </>
-          ) : null}
-
-          <ThemedText type="smallBold">Race date</ThemedText>
-          <RaceDateField value={raceDate} onValueChange={setRaceDate} />
-          {raceDate && !raceDateValid ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              Race date must be at least 7 days from today.
-            </ThemedText>
-          ) : null}
-
-          {error ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {error}
-            </ThemedText>
-          ) : null}
-          {savedMessage ? (
-            <ThemedText type="small" themeColor="textSecondary">
-              {savedMessage}
-            </ThemedText>
-          ) : null}
-
-          <Pressable
-            onPress={handleSave}
-            disabled={isSubmitting || !canSave}
-            style={({ pressed }) => [
-              styles.submitButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <ThemedText type="linkPrimary">Save</ThemedText>
-          </Pressable>
-        </ThemedView>
-      </SafeAreaView>
+              <ThemedText type="linkPrimary">Save</ThemedText>
+            </Pressable>
+          </ThemedView>
+        </SafeAreaView>
       </ThemedView>
     </Pressable>
   )
