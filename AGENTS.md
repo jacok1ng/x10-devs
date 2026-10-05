@@ -9,7 +9,7 @@ Runing Adjuster is an Expo (React Native + Expo Router) mobile app, TypeScript t
 ## Project Structure & Module Organization
 
 - `src/app/` — Expo Router routes (file-based routing); `_layout.tsx` is the root layout.
-- `src/components/` — shared UI, including `.web.tsx` platform overrides (e.g. `app-tabs.web.tsx`).
+- `src/components/` — shared UI.
 - `src/constants/`, `src/hooks/` — theme tokens and shared hooks.
 - `assets/` — icons and images referenced by `app.json`.
 - `context/foundation/` — product scope; see `@context/foundation/prd.md` and `@context/foundation/tech-stack.md`.
@@ -25,7 +25,7 @@ Runing Adjuster is an Expo (React Native + Expo Router) mobile app, TypeScript t
 
 - TypeScript strict mode is on (`tsconfig.json`); do not weaken it.
 - Files use kebab-case (`animated-icon.tsx`, `use-color-scheme.ts`), matching existing files under `src/`.
-- Platform-specific variants use the `.web.tsx` suffix (see `src/components/app-tabs.web.tsx`).
+- Platform-specific variants use the `.web.tsx` suffix (see `src/hooks/use-color-scheme.web.ts`).
 - Import via the `@/*` and `@/assets/*` path aliases, not relative `../../..` chains.
 
 ## Testing Guidelines
