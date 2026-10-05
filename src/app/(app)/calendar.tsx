@@ -4,10 +4,14 @@ import {
   Pressable,
   ScrollView,
   StyleSheet,
-  TextInput,
+  View,
 } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { Button } from "@/components/button"
+import { Card } from "@/components/card"
+import { EmptyState } from "@/components/empty-state"
+import { TextField } from "@/components/text-field"
 import { ThemedText } from "@/components/themed-text"
 import { ThemedView } from "@/components/themed-view"
 import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme"
@@ -19,6 +23,7 @@ export default function CalendarScreen() {
   const [expandedSessionId, setExpandedSessionId] = useState<string | null>(
     null,
   )
+  const theme = useTheme()
   const safeAreaInsets = useSafeAreaInsets()
   const insets = {
     ...safeAreaInsets,
@@ -39,27 +44,24 @@ export default function CalendarScreen() {
 
   return (
     <ScrollView
-      style={styles.scrollView}
-      contentInset={insets}
+      style={[styles.scrollView, { backgroundColor: theme.background }]}
       contentContainerStyle={[
         styles.contentContainer,
-        Platform.select({
-          android: {
-            paddingTop: insets.top,
-            paddingLeft: insets.left,
-            paddingRight: insets.right,
-            paddingBottom: insets.bottom,
-          },
-          web: {
-            paddingTop: Spacing.six,
-            paddingBottom: Spacing.four,
-          },
-        }),
+        {
+          paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+          paddingBottom: insets.bottom,
+        },
+        Platform.OS === "web" && {
+          paddingTop: Spacing.six,
+          paddingBottom: Spacing.four,
+        },
       ]}
     >
       <ThemedView style={styles.container}>
         <ThemedView style={styles.heading}>
-          <ThemedText type="subtitle">Calendar</ThemedText>
+          <ThemedText type="title">Calendar</ThemedText>
           <ThemedText themeColor="textSecondary">
             Your training sessions by week
           </ThemedText>
@@ -70,39 +72,42 @@ export default function CalendarScreen() {
             Loading your plan...
           </ThemedText>
         ) : !plan && error ? (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="subhead" themeColor="textSecondary">
             {error}
           </ThemedText>
         ) : !plan ? (
-          <ThemedView type="backgroundElement" style={styles.card}>
-            <ThemedText type="smallBold">No training plan yet</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Return to Home to generate your training plan.
-            </ThemedText>
-          </ThemedView>
+          <EmptyState
+            icon={{
+              ios: "calendar.badge.plus",
+              android: "event_available",
+              web: "event_available",
+            }}
+            title="No training plan yet"
+            description="Return to Home to generate your training plan."
+          />
         ) : (
           <>
             {error ? (
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="subhead" themeColor="textSecondary">
                 {error}
               </ThemedText>
             ) : null}
             {weeks.length === 0 ? (
               error ? null : (
-                <ThemedView type="backgroundElement" style={styles.card}>
-                  <ThemedText type="small" themeColor="textSecondary">
-                    No sessions are scheduled yet.
-                  </ThemedText>
-                </ThemedView>
+                <EmptyState
+                  icon={{
+                    ios: "calendar",
+                    android: "calendar_today",
+                    web: "calendar_today",
+                  }}
+                  title="No sessions scheduled"
+                  description="Check back once your plan includes sessions."
+                />
               )
             ) : (
               weeks.map(([weekNumber, weekSessions]) => (
-                <ThemedView
-                  key={weekNumber}
-                  type="backgroundElement"
-                  style={styles.card}
-                >
-                  <ThemedText type="smallBold">Week {weekNumber}</ThemedText>
+                <Card key={weekNumber} style={styles.card}>
+                  <ThemedText type="label">Week {weekNumber}</ThemedText>
                   {weekSessions
                     .sort((first, second) =>
                       first.session_date.localeCompare(second.session_date),
@@ -120,7 +125,7 @@ export default function CalendarScreen() {
                         confirmSession={confirmSession}
                       />
                     ))}
-                </ThemedView>
+                </Card>
               ))
             )}
           </>
@@ -144,7 +149,6 @@ function SessionRow({
     input: { tempo: string | null; notes: string | null },
   ) => Promise<{ error: string | null }>
 }) {
-  const theme = useTheme()
   const [tempo, setTempo] = useState(session.tempo ?? "")
   const [notes, setNotes] = useState(session.notes ?? "")
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -165,7 +169,7 @@ function SessionRow({
   }
 
   return (
-    <ThemedView style={styles.sessionContainer}>
+    <View style={styles.sessionContainer}>
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
@@ -175,52 +179,40 @@ function SessionRow({
         <ThemedText style={styles.sessionDate}>
           {weekday}, {formattedDate}
         </ThemedText>
-        <ThemedView style={styles.sessionSummary}>
-          <ThemedText type="smallBold">
+        <View style={styles.sessionSummary}>
+          <ThemedText type="label">
             {session.distance_km.toFixed(1)} km
           </ThemedText>
           {session.completed_at ? (
-            <ThemedText type="small" themeColor="textSecondary">
+            <ThemedText type="subhead" themeColor="progress">
               Confirmed
             </ThemedText>
           ) : null}
-        </ThemedView>
+        </View>
       </Pressable>
       {expanded ? (
-        <ThemedView style={styles.sessionForm}>
-          <ThemedText type="smallBold">Tempo (optional)</ThemedText>
-          <TextInput
+        <View style={styles.sessionForm}>
+          <TextField
+            label="Tempo (optional)"
             value={tempo}
             onChangeText={setTempo}
             placeholder="e.g. Easy, tempo, intervals"
-            placeholderTextColor={theme.textSecondary}
-            style={[styles.input, { color: theme.text }]}
           />
-          <ThemedText type="smallBold">Notes (optional)</ThemedText>
-          <TextInput
+          <TextField
+            label="Notes (optional)"
             value={notes}
             onChangeText={setNotes}
             placeholder="Add a note"
-            placeholderTextColor={theme.textSecondary}
             multiline
-            style={[styles.input, styles.notesInput, { color: theme.text }]}
           />
-          <Pressable
-            accessibilityRole="button"
+          <Button
+            title="Confirm"
+            loading={isSubmitting}
             onPress={handleConfirm}
-            disabled={isSubmitting}
-            style={({ pressed }) => [
-              styles.confirmButton,
-              pressed && styles.pressed,
-            ]}
-          >
-            <ThemedText type="linkPrimary">
-              {isSubmitting ? "Confirming..." : "Confirm"}
-            </ThemedText>
-          </Pressable>
-        </ThemedView>
+          />
+        </View>
       ) : null}
-    </ThemedView>
+    </View>
   )
 }
 
@@ -244,12 +236,10 @@ const styles = StyleSheet.create({
   },
   card: {
     alignSelf: "stretch",
-    padding: Spacing.four,
-    gap: Spacing.three,
-    borderRadius: Spacing.two,
   },
   sessionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
     gap: Spacing.three,
@@ -266,20 +256,6 @@ const styles = StyleSheet.create({
   },
   sessionForm: {
     gap: Spacing.two,
-  },
-  input: {
-    borderRadius: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    fontSize: 16,
-  },
-  notesInput: {
-    minHeight: 88,
-    textAlignVertical: "top",
-  },
-  confirmButton: {
-    alignItems: "center",
-    paddingVertical: Spacing.two,
   },
   pressed: {
     opacity: 0.6,

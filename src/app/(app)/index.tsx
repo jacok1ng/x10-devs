@@ -55,21 +55,18 @@ export default function HomeScreen() {
   return (
     <ScrollView
       style={[styles.scrollView, { backgroundColor: theme.background }]}
-      contentInset={insets}
       contentContainerStyle={[
         styles.contentContainer,
-        Platform.select({
-          android: {
-            paddingTop: insets.top,
-            paddingLeft: insets.left,
-            paddingRight: insets.right,
-            paddingBottom: insets.bottom,
-          },
-          web: {
-            paddingTop: Spacing.six,
-            paddingBottom: Spacing.four,
-          },
-        }),
+        {
+          paddingTop: insets.top,
+          paddingLeft: insets.left,
+          paddingRight: insets.right,
+          paddingBottom: insets.bottom,
+        },
+        Platform.OS === "web" && {
+          paddingTop: Spacing.six,
+          paddingBottom: Spacing.four,
+        },
       ]}
     >
       <ThemedView style={styles.container}>

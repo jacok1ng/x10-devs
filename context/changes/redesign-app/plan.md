@@ -431,23 +431,23 @@ Not applicable — no data model or schema changes. `ThemedText`'s `type` prop v
 
 #### Automated
 
-- [x] 5.1 Lint passes: `npm run lint`
-- [x] 5.2 Type checking passes: `npm run typecheck`
+- [x] 5.1 Lint passes: `npm run lint` — feca93a
+- [x] 5.2 Type checking passes: `npm run typecheck` — feca93a
 
 #### Manual
 
-- [x] 5.3 Empty state, plan summary, and Week 1 session list render correctly with the new tokens; Generate/Regenerate button shows its loading state; verified in both light and dark mode
+- [x] 5.3 Empty state, plan summary, and Week 1 session list render correctly with the new tokens; Generate/Regenerate button shows its loading state; verified in both light and dark mode — feca93a
 
 ### Phase 6: Calendar screen
 
 #### Automated
 
-- [ ] 6.1 Lint passes: `npm run lint`
-- [ ] 6.2 Type checking passes: `npm run typecheck`
+- [x] 6.1 Lint passes: `npm run lint`
+- [x] 6.2 Type checking passes: `npm run typecheck`
 
 #### Manual
 
-- [ ] 6.3 Weeks/sessions list, expand/collapse form, confirm action, and empty/error states render correctly with the new tokens; verified in both light and dark mode
+- [x] 6.3 Weeks/sessions list, expand/collapse form, confirm action, and empty/error states render correctly with the new tokens; verified in both light and dark mode
 
 ### Phase 7: Profile screen
 
