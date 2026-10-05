@@ -215,7 +215,7 @@ None — no data model or backend changes. `.expo/types/router.d.ts` (gitignored
 
 #### Automated
 
-- [x] 3.1 `npm run typecheck` passes
-- [x] 3.2 `npm run lint` passes
-- [x] 3.3 Workspace-wide search for `Collapsible` and `WebBadge` imports returns no results
-- [x] 3.4 The listed image files no longer exist
+- [x] 3.1 `npm run typecheck` passes — 92d61ab
+- [x] 3.2 `npm run lint` passes — 92d61ab
+- [x] 3.3 Workspace-wide search for `Collapsible` and `WebBadge` imports returns no results — 92d61ab
+- [x] 3.4 The listed image files no longer exist — 92d61ab
