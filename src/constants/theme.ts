@@ -9,22 +9,67 @@ import { Platform } from 'react-native';
 
 export const Colors = {
   light: {
-    text: '#000000',
-    background: '#ffffff',
-    backgroundElement: '#F0F0F3',
-    backgroundSelected: '#E0E1E6',
-    textSecondary: '#60646C',
+    background: '#F8F6F2',
+    surface: '#FFFFFF',
+    surfaceSelected: '#EFEBE5',
+    border: '#E1DBD2',
+    text: '#242629',
+    textSecondary: '#686C70',
+    accent: '#FF5C39',
+    onAccent: '#FFFFFF',
+    progress: '#0F8A72',
+    /** @deprecated use `surface` — removed once every consumer migrates (Phase 7) */
+    backgroundElement: '#FFFFFF',
+    /** @deprecated use `surfaceSelected` — removed once every consumer migrates (Phase 7) */
+    backgroundSelected: '#EFEBE5',
   },
   dark: {
-    text: '#ffffff',
-    background: '#000000',
-    backgroundElement: '#212225',
-    backgroundSelected: '#2E3135',
-    textSecondary: '#B0B4BA',
+    background: '#171B1D',
+    surface: '#22282A',
+    surfaceSelected: '#2B3335',
+    border: '#394244',
+    text: '#F2F0EA',
+    textSecondary: '#A6ADAC',
+    accent: '#FF7452',
+    onAccent: '#FFFFFF',
+    progress: '#27A98B',
+    /** @deprecated use `surface` — removed once every consumer migrates (Phase 7) */
+    backgroundElement: '#22282A',
+    /** @deprecated use `surfaceSelected` — removed once every consumer migrates (Phase 7) */
+    backgroundSelected: '#2B3335',
   },
 } as const;
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+
+export const Type = {
+  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: 700 },
+  title: { fontSize: 28, lineHeight: 34, fontWeight: 700 },
+  headline: { fontSize: 17, lineHeight: 22, fontWeight: 600 },
+  body: { fontSize: 16, lineHeight: 24, fontWeight: 400 },
+  label: { fontSize: 15, lineHeight: 20, fontWeight: 600 },
+  subhead: { fontSize: 14, lineHeight: 20, fontWeight: 500 },
+  caption: { fontSize: 12, lineHeight: 16, fontWeight: 500 },
+  link: { fontSize: 15, lineHeight: 20, fontWeight: 600, color: Colors.light.accent },
+} as const;
+
+export const Radius = {
+  sm: 8,
+  md: 12,
+  lg: 20,
+  full: 9999,
+} as const;
+
+export const Shadow = {
+  card: '0 1px 2px rgba(27, 34, 37, 0.08)',
+  raised: '0 4px 12px rgba(27, 34, 37, 0.14)',
+} as const;
+
+export const Motion = {
+  fast: 150,
+  base: 250,
+  slow: 400,
+} as const;
 
 export const Fonts = Platform.select({
   ios: {
