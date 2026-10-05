@@ -1,14 +1,19 @@
 import { useState } from "react"
-import { Platform, Pressable, ScrollView, StyleSheet } from "react-native"
+import { Platform, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
+import { Button } from "@/components/button"
+import { Card } from "@/components/card"
+import { EmptyState } from "@/components/empty-state"
 import { ThemedText } from "@/components/themed-text"
 import { ThemedView } from "@/components/themed-view"
 import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme"
 import { useProfile } from "@/hooks/use-profile"
+import { useTheme } from "@/hooks/use-theme"
 import { useTrainingPlan } from "@/hooks/use-training-plan"
 
 export default function HomeScreen() {
+  const theme = useTheme()
   const safeAreaInsets = useSafeAreaInsets()
   const insets = {
     ...safeAreaInsets,
@@ -49,7 +54,7 @@ export default function HomeScreen() {
 
   return (
     <ScrollView
-      style={styles.scrollView}
+      style={[styles.scrollView, { backgroundColor: theme.background }]}
       contentInset={insets}
       contentContainerStyle={[
         styles.contentContainer,
@@ -69,7 +74,7 @@ export default function HomeScreen() {
     >
       <ThemedView style={styles.container}>
         <ThemedView style={styles.heading}>
-          <ThemedText type="subtitle">Training plan</ThemedText>
+          <ThemedText type="title">Training plan</ThemedText>
           <ThemedText themeColor="textSecondary">
             {plan ? "Your plan at a glance" : "Build a plan for your next race"}
           </ThemedText>
@@ -81,9 +86,9 @@ export default function HomeScreen() {
           </ThemedText>
         ) : plan ? (
           <>
-            <ThemedView type="backgroundElement" style={styles.card}>
-              <ThemedText type="smallBold">Plan summary</ThemedText>
-              <ThemedView style={styles.summaryRows}>
+            <Card style={styles.card}>
+              <ThemedText type="label">Plan summary</ThemedText>
+              <View style={styles.summaryRows}>
                 <SummaryRow label="Duration" value={`${weekCount} weeks`} />
                 <SummaryRow
                   label="Weekly distance"
@@ -93,16 +98,16 @@ export default function HomeScreen() {
                   label="Race date"
                   value={formatDate(plan.race_date)}
                 />
-              </ThemedView>
+              </View>
               {!plan.reached_goal && (
-                <ThemedText type="small" themeColor="textSecondary">
+                <ThemedText type="subhead" themeColor="textSecondary">
                   This plan does not fully reach your goal distance.
                 </ThemedText>
               )}
-            </ThemedView>
+            </Card>
 
-            <ThemedView type="backgroundElement" style={styles.card}>
-              <ThemedText type="smallBold">Week 1</ThemedText>
+            <Card style={styles.card}>
+              <ThemedText type="label">Week 1</ThemedText>
               {firstWeekSessions.length > 0 ? (
                 firstWeekSessions.map((session) => (
                   <SessionRow
@@ -112,54 +117,43 @@ export default function HomeScreen() {
                   />
                 ))
               ) : (
-                <ThemedText type="small" themeColor="textSecondary">
+                <ThemedText type="subhead" themeColor="textSecondary">
                   No sessions scheduled.
                 </ThemedText>
               )}
-            </ThemedView>
+            </Card>
           </>
         ) : (
-          <ThemedView type="backgroundElement" style={styles.card}>
-            <ThemedText type="smallBold">No training plan yet</ThemedText>
-            <ThemedText type="small" themeColor="textSecondary">
-              Generate a plan to see your weekly schedule here.
-            </ThemedText>
-          </ThemedView>
+          <EmptyState
+            icon={{
+              ios: "calendar.badge.plus",
+              android: "event_available",
+              web: "event_available",
+            }}
+            title="No training plan yet"
+            description="Generate a plan to see your weekly schedule here."
+          />
         )}
 
         {!isProfileComplete && !isScreenLoading && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="subhead" themeColor="textSecondary">
             Complete your profile before generating a training plan.
           </ThemedText>
         )}
 
         {(actionError ?? error) && (
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="subhead" themeColor="textSecondary">
             {actionError ?? error}
           </ThemedText>
         )}
 
         {!isScreenLoading && (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityState={{ disabled: actionDisabled }}
+          <Button
+            title={plan ? "Regenerate" : "Generate my training plan"}
+            loading={isGenerating}
             disabled={actionDisabled}
             onPress={handleGeneratePlan}
-            style={({ pressed }) => [
-              pressed && !actionDisabled && styles.pressed,
-              actionDisabled && styles.disabled,
-            ]}
-          >
-            <ThemedView type="backgroundSelected" style={styles.actionButton}>
-              <ThemedText type="smallBold">
-                {isGenerating
-                  ? "Generating..."
-                  : plan
-                    ? "Regenerate"
-                    : "Generate my training plan"}
-              </ThemedText>
-            </ThemedView>
-          </Pressable>
+          />
         )}
       </ThemedView>
     </ScrollView>
@@ -168,14 +162,14 @@ export default function HomeScreen() {
 
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
-    <ThemedView style={styles.summaryRow}>
-      <ThemedText type="small" themeColor="textSecondary">
+    <View style={styles.summaryRow}>
+      <ThemedText type="subhead" themeColor="textSecondary">
         {label}
       </ThemedText>
-      <ThemedText type="smallBold" style={styles.summaryValue}>
+      <ThemedText type="label" style={styles.summaryValue}>
         {value}
       </ThemedText>
-    </ThemedView>
+    </View>
   )
 }
 
@@ -192,12 +186,12 @@ function SessionRow({
   }).format(sessionDate)
 
   return (
-    <ThemedView style={styles.sessionRow}>
+    <View style={styles.sessionRow}>
       <ThemedText>
         {weekday}, {formatDate(date)}
       </ThemedText>
-      <ThemedText type="smallBold">{distanceKm.toFixed(1)} km</ThemedText>
-    </ThemedView>
+      <ThemedText type="label">{distanceKm.toFixed(1)} km</ThemedText>
+    </View>
   )
 }
 
@@ -229,15 +223,13 @@ const styles = StyleSheet.create({
   },
   card: {
     alignSelf: "stretch",
-    padding: Spacing.four,
-    gap: Spacing.three,
-    borderRadius: Spacing.two,
   },
   summaryRows: {
     gap: Spacing.three,
   },
   summaryRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "flex-start",
     gap: Spacing.three,
@@ -248,20 +240,9 @@ const styles = StyleSheet.create({
   },
   sessionRow: {
     flexDirection: "row",
+    flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
     gap: Spacing.three,
-  },
-  actionButton: {
-    alignItems: "center",
-    paddingHorizontal: Spacing.four,
-    paddingVertical: Spacing.three,
-    borderRadius: Spacing.two,
-  },
-  pressed: {
-    opacity: 0.7,
-  },
-  disabled: {
-    opacity: 0.5,
   },
 })
