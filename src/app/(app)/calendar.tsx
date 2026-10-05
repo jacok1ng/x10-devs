@@ -1,16 +1,24 @@
 import { useState } from "react"
-import { Platform, Pressable, ScrollView, StyleSheet, TextInput } from "react-native"
+import {
+  Platform,
+  Pressable,
+  ScrollView,
+  StyleSheet,
+  TextInput,
+} from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { ThemedText } from "@/components/themed-text"
 import { ThemedView } from "@/components/themed-view"
 import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme"
-import { useTrainingPlan } from "@/hooks/use-training-plan"
 import { useTheme } from "@/hooks/use-theme"
+import { useTrainingPlan } from "@/hooks/use-training-plan"
 import type { TrainingSessionRow } from "@/types/training-plan"
 
 export default function CalendarScreen() {
-  const [expandedSessionId, setExpandedSessionId] = useState<string | null>(null)
+  const [expandedSessionId, setExpandedSessionId] = useState<string | null>(
+    null,
+  )
   const safeAreaInsets = useSafeAreaInsets()
   const insets = {
     ...safeAreaInsets,
@@ -58,7 +66,9 @@ export default function CalendarScreen() {
         </ThemedView>
 
         {isLoading ? (
-          <ThemedText themeColor="textSecondary">Loading your plan...</ThemedText>
+          <ThemedText themeColor="textSecondary">
+            Loading your plan...
+          </ThemedText>
         ) : !plan && error ? (
           <ThemedText type="small" themeColor="textSecondary">
             {error}
@@ -139,9 +149,9 @@ function SessionRow({
   const [notes, setNotes] = useState(session.notes ?? "")
   const [isSubmitting, setIsSubmitting] = useState(false)
   const date = new Date(`${session.session_date}T12:00:00`)
-  const weekday = new Intl.DateTimeFormat(undefined, { weekday: "long" }).format(
-    date,
-  )
+  const weekday = new Intl.DateTimeFormat(undefined, {
+    weekday: "long",
+  }).format(date)
   const formattedDate = new Intl.DateTimeFormat(undefined, {
     month: "short",
     day: "numeric",

@@ -2,8 +2,8 @@ import { useEffect, useState } from "react"
 
 import { useAuth } from "@/hooks/use-auth"
 import { useProfile } from "@/hooks/use-profile"
-import { generateTrainingPlan } from "@/lib/training-plan-generator"
 import { supabase } from "@/lib/supabase"
+import { generateTrainingPlan } from "@/lib/training-plan-generator"
 import type { TrainingPlanRow, TrainingSessionRow } from "@/types/training-plan"
 import { SESSIONS_PER_WEEK, WEEKLY_INCREASE_PCT } from "@/types/training-plan"
 
@@ -22,9 +22,9 @@ function nextMondayOnOrAfterToday(): string {
   const weekday = new Date(todayDay * MILLISECONDS_PER_DAY).getUTCDay()
   const daysUntilMonday = (8 - weekday) % 7
 
-  return new Date(
-    (todayDay + daysUntilMonday) * MILLISECONDS_PER_DAY,
-  ).toISOString().slice(0, 10)
+  return new Date((todayDay + daysUntilMonday) * MILLISECONDS_PER_DAY)
+    .toISOString()
+    .slice(0, 10)
 }
 
 export function useTrainingPlan() {
@@ -124,7 +124,9 @@ export function useTrainingPlan() {
       profile.goal_distance_km === null ||
       profile.race_date === null
     ) {
-      return { error: "Complete your profile before generating a training plan" }
+      return {
+        error: "Complete your profile before generating a training plan",
+      }
     }
 
     setError(null)
@@ -258,7 +260,9 @@ export function useTrainingPlan() {
   return {
     plan: session && plan?.user_id === session.user.id ? plan : null,
     sessions: session
-      ? sessions.filter((trainingSession) => trainingSession.user_id === session.user.id)
+      ? sessions.filter(
+          (trainingSession) => trainingSession.user_id === session.user.id,
+        )
       : [],
     isLoading:
       isAuthLoading ||

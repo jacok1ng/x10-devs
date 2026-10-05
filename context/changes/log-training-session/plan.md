@@ -7,7 +7,7 @@ Let a user confirm a scheduled training session with optional data (pace/tempo, 
 ## Current State Analysis
 
 - `training_sessions` (created by `generate-training-plan`'s migration, already applied to Supabase) has `id`, `plan_id`, `user_id`, `week_number`, `session_date`, `distance_km` — RLS already enables `select`/`insert`/`update`/`delete` restricted to `auth.uid() = user_id`, so this slice needs no new RLS policies, only new nullable columns.
-- `src/app/(app)/calendar.tsx`'s `SessionRow` is a plain, non-interactive row ([src/app/(app)/calendar.tsx](../../../src/app/(app)/calendar.tsx)) — it needs to become tappable/expandable to host the confirm action.
+- `src/app/(app)/calendar.tsx`'s `SessionRow` is a plain, non-interactive row ([src/app/(app)/calendar.tsx](<../../../src/app/(app)/calendar.tsx>)) — it needs to become tappable/expandable to host the confirm action.
 - `src/hooks/use-training-plan.ts` already fetches and holds `sessions` in local state ([src/hooks/use-training-plan.ts](../../../src/hooks/use-training-plan.ts)) — the natural place to add a `confirmSession` action that updates both Supabase and local state, without a second fetch/hook.
 - The only existing expand-in-place UI pattern in this codebase is `src/components/ui/collapsible.tsx` (local `useState` + conditional render, no modal/bottom-sheet library) — this slice follows that same shape rather than introducing a new UI primitive or dependency.
 - PRD's own socratic note on FR-004 already settles that optional fields can be left empty when confirming — "pola są opcjonalne, można zatwierdzić bez ich wypełniania."
@@ -164,7 +164,7 @@ New nullable columns only — no existing data to backfill, no RLS changes. Appl
 - Session schema this plan extends: [supabase/migrations/20261005090000_add_training_plan_schema.sql](../../../supabase/migrations/20261005090000_add_training_plan_schema.sql)
 - Hook this plan extends: [src/hooks/use-training-plan.ts](../../../src/hooks/use-training-plan.ts)
 - Types this plan extends: [src/types/training-plan.ts](../../../src/types/training-plan.ts)
-- Screen this plan modifies: [src/app/(app)/calendar.tsx](../../../src/app/(app)/calendar.tsx)
+- Screen this plan modifies: [src/app/(app)/calendar.tsx](<../../../src/app/(app)/calendar.tsx>)
 - Expand-in-place pattern to follow: [src/components/ui/collapsible.tsx](../../../src/components/ui/collapsible.tsx)
 
 ## Progress
