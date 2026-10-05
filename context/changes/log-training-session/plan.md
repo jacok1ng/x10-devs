@@ -196,9 +196,9 @@ New nullable columns only — no existing data to backfill, no RLS changes. Appl
 
 #### Automated
 
-- [x] 3.1 `npm run typecheck` passes
-- [x] 3.2 `npm run lint` passes
-- [x] 3.3 `src/app/(app)/calendar.tsx` renders expandable session rows wired to `confirmSession`
+- [x] 3.1 `npm run typecheck` passes — bd64bc8
+- [x] 3.2 `npm run lint` passes — bd64bc8
+- [x] 3.3 `src/app/(app)/calendar.tsx` renders expandable session rows wired to `confirmSession` — bd64bc8
 
 #### Manual
 
