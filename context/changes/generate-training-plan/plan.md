@@ -289,18 +289,18 @@ New tables only — no existing data to backfill. Applied the same way as `profi
 
 #### Automated
 
-- [x] 2.1 `npm run typecheck` passes
-- [x] 2.2 `npm run lint` passes
-- [x] 2.3 `vitest` devDependency, `test` script, and `vitest.config.ts` exist
-- [x] 2.4 `npm run test` passes with the documented minimum scenario coverage
+- [x] 2.1 `npm run typecheck` passes — 4487cd6
+- [x] 2.2 `npm run lint` passes — 4487cd6
+- [x] 2.3 `vitest` devDependency, `test` script, and `vitest.config.ts` exist — 4487cd6
+- [x] 2.4 `npm run test` passes with the documented minimum scenario coverage — 4487cd6
 
 ### Phase 3: Training plan data layer
 
 #### Automated
 
-- [ ] 3.1 `npm run typecheck` passes
-- [ ] 3.2 `npm run lint` passes
-- [ ] 3.3 `src/hooks/use-training-plan.ts` exists and exports the documented shape
+- [x] 3.1 `npm run typecheck` passes
+- [x] 3.2 `npm run lint` passes
+- [x] 3.3 `src/hooks/use-training-plan.ts` exists and exports the documented shape
 
 ### Phase 4: Summary screen and calendar
 

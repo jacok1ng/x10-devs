@@ -1,0 +1,222 @@
+import { useEffect, useState } from "react"
+
+import { useAuth } from "@/hooks/use-auth"
+import { useProfile } from "@/hooks/use-profile"
+import { generateTrainingPlan } from "@/lib/training-plan-generator"
+import { supabase } from "@/lib/supabase"
+import type { TrainingPlanRow, TrainingSessionRow } from "@/types/training-plan"
+import { SESSIONS_PER_WEEK, WEEKLY_INCREASE_PCT } from "@/types/training-plan"
+
+type GeneratePlanResult = { error: string | null }
+
+const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
+
+function nextMondayOnOrAfterToday(): string {
+  const now = new Date()
+  const todayDay = Math.floor(
+    Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()) /
+      MILLISECONDS_PER_DAY,
+  )
+  const weekday = new Date(todayDay * MILLISECONDS_PER_DAY).getUTCDay()
+  const daysUntilMonday = (8 - weekday) % 7
+
+  return new Date(
+    (todayDay + daysUntilMonday) * MILLISECONDS_PER_DAY,
+  ).toISOString().slice(0, 10)
+}
+
+export function useTrainingPlan() {
+  const { session, isLoading: isAuthLoading } = useAuth()
+  const { profile, isLoading: isProfileLoading } = useProfile()
+  const [plan, setPlan] = useState<TrainingPlanRow | null>(null)
+  const [sessions, setSessions] = useState<TrainingSessionRow[]>([])
+  const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    if (isAuthLoading || !session) {
+      return
+    }
+
+    const userId = session.user.id
+    let isCurrent = true
+
+    async function fetchPlan() {
+      try {
+        const { data: fetchedPlan, error: fetchError } = await supabase
+          .from("training_plans")
+          .select("*")
+          .eq("user_id", userId)
+          .maybeSingle()
+
+        if (!isCurrent) {
+          return
+        }
+
+        if (fetchError) {
+          setPlan(null)
+          setSessions([])
+          setError(fetchError.message)
+          setLoadedUserId(userId)
+          return
+        }
+
+        if (!fetchedPlan) {
+          setPlan(null)
+          setSessions([])
+          setError(null)
+          setLoadedUserId(userId)
+          return
+        }
+
+        const { data: fetchedSessions, error: sessionsError } = await supabase
+          .from("training_sessions")
+          .select("*")
+          .eq("plan_id", fetchedPlan.id)
+          .order("session_date", { ascending: true })
+
+        if (!isCurrent) {
+          return
+        }
+
+        setPlan(fetchedPlan)
+        if (sessionsError) {
+          setSessions([])
+          setError(sessionsError.message)
+        } else {
+          setSessions(fetchedSessions)
+          setError(null)
+        }
+        setLoadedUserId(userId)
+      } catch (fetchError: unknown) {
+        if (isCurrent) {
+          setPlan(null)
+          setSessions([])
+          setError(
+            fetchError instanceof Error
+              ? fetchError.message
+              : "Unable to fetch training plan",
+          )
+          setLoadedUserId(userId)
+        }
+      }
+    }
+
+    fetchPlan()
+
+    return () => {
+      isCurrent = false
+    }
+  }, [session, isAuthLoading])
+
+  async function generatePlan(): Promise<GeneratePlanResult> {
+    if (!session) {
+      return { error: "Not signed in" }
+    }
+
+    if (
+      !profile ||
+      profile.experience_level === null ||
+      profile.current_mileage_km === null ||
+      profile.goal_type === null ||
+      profile.goal_distance_km === null ||
+      profile.race_date === null
+    ) {
+      return { error: "Complete your profile before generating a training plan" }
+    }
+
+    setError(null)
+
+    try {
+      const generated = generateTrainingPlan({
+        currentMileageKm: profile.current_mileage_km,
+        experienceLevel: profile.experience_level,
+        goalDistanceKm: profile.goal_distance_km,
+        raceDate: profile.race_date,
+        startDate: nextMondayOnOrAfterToday(),
+      })
+
+      const { error: deleteError } = await supabase
+        .from("training_plans")
+        .delete()
+        .eq("user_id", session.user.id)
+
+      if (deleteError) {
+        setError(deleteError.message)
+        return { error: deleteError.message }
+      }
+
+      setPlan(null)
+      setSessions([])
+
+      const { data: insertedPlan, error: insertPlanError } = await supabase
+        .from("training_plans")
+        .insert({
+          user_id: session.user.id,
+          experience_level: profile.experience_level,
+          goal_type: profile.goal_type,
+          goal_distance_km: profile.goal_distance_km,
+          race_date: profile.race_date,
+          weekly_increase_pct: WEEKLY_INCREASE_PCT[profile.experience_level],
+          sessions_per_week: SESSIONS_PER_WEEK[profile.experience_level],
+          starting_weekly_km: generated.startingWeeklyKm,
+          peak_weekly_km: generated.peakWeeklyKm,
+          reached_goal: generated.reachedGoal,
+        })
+        .select("*")
+        .single()
+
+      if (insertPlanError) {
+        setError(insertPlanError.message)
+        return { error: insertPlanError.message }
+      }
+
+      const sessionRows = generated.sessions.map((generatedSession) => ({
+        plan_id: insertedPlan.id,
+        user_id: session.user.id,
+        week_number: generatedSession.weekNumber,
+        session_date: generatedSession.date,
+        distance_km: generatedSession.distanceKm,
+      }))
+
+      let insertedSessions: TrainingSessionRow[] = []
+      if (sessionRows.length > 0) {
+        const { data, error: insertSessionsError } = await supabase
+          .from("training_sessions")
+          .insert(sessionRows)
+          .select("*")
+
+        if (insertSessionsError) {
+          setError(insertSessionsError.message)
+          return { error: insertSessionsError.message }
+        }
+
+        insertedSessions = data
+      }
+
+      setPlan(insertedPlan)
+      setSessions(insertedSessions)
+      return { error: null }
+    } catch (generateError: unknown) {
+      const message =
+        generateError instanceof Error
+          ? generateError.message
+          : "Unable to generate training plan"
+      setError(message)
+      return { error: message }
+    }
+  }
+
+  return {
+    plan: session && plan?.user_id === session.user.id ? plan : null,
+    sessions: session
+      ? sessions.filter((trainingSession) => trainingSession.user_id === session.user.id)
+      : [],
+    isLoading:
+      isAuthLoading ||
+      isProfileLoading ||
+      (session ? loadedUserId !== session.user.id : false),
+    error: session && loadedUserId === session.user.id ? error : null,
+    generatePlan,
+  }
+}
