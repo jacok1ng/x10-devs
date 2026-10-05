@@ -276,23 +276,23 @@ New tables only — no existing data to backfill. Applied the same way as `profi
 
 #### Automated
 
-- [x] 1.1 `supabase/migrations/20261005090000_add_training_plan_schema.sql` exists in the repo
-- [x] 1.2 `npm run typecheck` passes
-- [x] 1.3 `npm run lint` passes
+- [x] 1.1 `supabase/migrations/20261005090000_add_training_plan_schema.sql` exists in the repo — 6db96f0
+- [x] 1.2 `npm run typecheck` passes — 6db96f0
+- [x] 1.3 `npm run lint` passes — 6db96f0
 
 #### Manual
 
-- [x] 1.4 Migration SQL run directly in the Supabase Dashboard SQL Editor
-- [x] 1.5 Dashboard confirms both tables and all RLS policies
+- [x] 1.4 Migration SQL run directly in the Supabase Dashboard SQL Editor — 6db96f0
+- [x] 1.5 Dashboard confirms both tables and all RLS policies — 6db96f0
 
 ### Phase 2: Progression algorithm
 
 #### Automated
 
-- [ ] 2.1 `npm run typecheck` passes
-- [ ] 2.2 `npm run lint` passes
-- [ ] 2.3 `vitest` devDependency, `test` script, and `vitest.config.ts` exist
-- [ ] 2.4 `npm run test` passes with the documented minimum scenario coverage
+- [x] 2.1 `npm run typecheck` passes
+- [x] 2.2 `npm run lint` passes
+- [x] 2.3 `vitest` devDependency, `test` script, and `vitest.config.ts` exist
+- [x] 2.4 `npm run test` passes with the documented minimum scenario coverage
 
 ### Phase 3: Training plan data layer
 
