@@ -19,10 +19,6 @@ export const Colors = {
     accent: '#FF5C39',
     onAccent: '#FFFFFF',
     progress: '#0F8A72',
-    /** @deprecated use `surface` — removed once every consumer migrates (Phase 7) */
-    backgroundElement: '#FFFFFF',
-    /** @deprecated use `surfaceSelected` — removed once every consumer migrates (Phase 7) */
-    backgroundSelected: '#EFEBE5',
   },
   dark: {
     background: '#171B1D',
@@ -35,10 +31,6 @@ export const Colors = {
     accent: '#FF7452',
     onAccent: '#FFFFFF',
     progress: '#27A98B',
-    /** @deprecated use `surface` — removed once every consumer migrates (Phase 7) */
-    backgroundElement: '#22282A',
-    /** @deprecated use `surfaceSelected` — removed once every consumer migrates (Phase 7) */
-    backgroundSelected: '#2B3335',
   },
 } as const;
 

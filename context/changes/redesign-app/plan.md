@@ -442,21 +442,21 @@ Not applicable — no data model or schema changes. `ThemedText`'s `type` prop v
 
 #### Automated
 
-- [x] 6.1 Lint passes: `npm run lint`
-- [x] 6.2 Type checking passes: `npm run typecheck`
+- [x] 6.1 Lint passes: `npm run lint` — ec74f4b
+- [x] 6.2 Type checking passes: `npm run typecheck` — ec74f4b
 
 #### Manual
 
-- [x] 6.3 Weeks/sessions list, expand/collapse form, confirm action, and empty/error states render correctly with the new tokens; verified in both light and dark mode
+- [x] 6.3 Weeks/sessions list, expand/collapse form, confirm action, and empty/error states render correctly with the new tokens; verified in both light and dark mode — ec74f4b
 
 ### Phase 7: Profile screen
 
 #### Automated
 
-- [ ] 7.1 Lint passes: `npm run lint`
-- [ ] 7.2 Type checking passes: `npm run typecheck`
-- [ ] 7.3 Full regression check: `npm run test`
+- [x] 7.1 Lint passes: `npm run lint`
+- [x] 7.2 Type checking passes: `npm run typecheck`
+- [x] 7.3 Full regression check: `npm run test`
 
 #### Manual
 
-- [ ] 7.4 Profile form saves correctly with the new UI, validation errors render via TextField, native Picker/RaceDateField controls still work, Sign out works; verified in both light and dark mode; whole app feels visually consistent end-to-end
+- [x] 7.4 Profile form saves correctly with the new UI, validation errors render via TextField, native Picker/RaceDateField controls still work, Sign out works; verified in both light and dark mode; whole app feels visually consistent end-to-end

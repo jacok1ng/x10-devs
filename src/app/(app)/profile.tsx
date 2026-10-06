@@ -1,15 +1,17 @@
 import { Host, Picker } from "@expo/ui"
 import { useEffect, useState } from "react"
-import { Keyboard, Pressable, StyleSheet, TextInput } from "react-native"
+import { Keyboard, Pressable, StyleSheet } from "react-native"
 import { SafeAreaView } from "react-native-safe-area-context"
 
+import { Button } from "@/components/button"
+import { Card } from "@/components/card"
 import { RaceDateField } from "@/components/race-date-field"
+import { TextField } from "@/components/text-field"
 import { ThemedText } from "@/components/themed-text"
 import { ThemedView } from "@/components/themed-view"
 import { MaxContentWidth, Spacing } from "@/constants/theme"
 import { useAuth } from "@/hooks/use-auth"
 import { useProfile } from "@/hooks/use-profile"
-import { useTheme } from "@/hooks/use-theme"
 import {
   GOAL_TYPE_PRESET_KM,
   type ExperienceLevel,
@@ -28,7 +30,6 @@ function minRaceDate() {
 export default function ProfileScreen() {
   const { signOut } = useAuth()
   const { profile, isLoading, saveProfile } = useProfile()
-  const theme = useTheme()
 
   const [mileageText, setMileageText] = useState("")
   const [experienceLevel, setExperienceLevel] =
@@ -113,7 +114,7 @@ export default function ProfileScreen() {
     return (
       <ThemedView style={styles.container}>
         <SafeAreaView style={styles.safeArea}>
-          <ThemedText type="small" themeColor="textSecondary">
+          <ThemedText type="subhead" themeColor="textSecondary">
             Loading…
           </ThemedText>
         </SafeAreaView>
@@ -129,23 +130,21 @@ export default function ProfileScreen() {
             Profile
           </ThemedText>
 
-          <ThemedView type="backgroundElement" style={styles.form}>
-            <ThemedText type="smallBold">Current mileage (km/week)</ThemedText>
-            <TextInput
+          <Card style={styles.form}>
+            <TextField
+              label="Current mileage (km/week)"
               value={mileageText}
               onChangeText={setMileageText}
               placeholder="e.g. 20"
-              placeholderTextColor={theme.textSecondary}
               keyboardType="decimal-pad"
-              style={[styles.input, { color: theme.text }]}
+              error={
+                mileageText && !mileageValid
+                  ? "Enter a number between 0 and 300."
+                  : undefined
+              }
             />
-            {mileageText && !mileageValid ? (
-              <ThemedText type="small" themeColor="textSecondary">
-                Enter a number between 0 and 300.
-              </ThemedText>
-            ) : null}
 
-            <ThemedText type="smallBold">Experience level</ThemedText>
+            <ThemedText type="label">Experience level</ThemedText>
             <Host matchContents={{ vertical: true }} style={styles.host}>
               <Picker
                 selectedValue={experienceLevel}
@@ -157,7 +156,7 @@ export default function ProfileScreen() {
               </Picker>
             </Host>
 
-            <ThemedText type="smallBold">Goal</ThemedText>
+            <ThemedText type="label">Goal</ThemedText>
             <Host matchContents={{ vertical: true }} style={styles.host}>
               <Picker selectedValue={goalType} onValueChange={setGoalType}>
                 <Picker.Item label="5K" value="5k" />
@@ -169,63 +168,52 @@ export default function ProfileScreen() {
             </Host>
 
             {goalType === "custom" ? (
-              <>
-                <ThemedText type="smallBold">Goal distance (km)</ThemedText>
-                <TextInput
-                  value={customKmText}
-                  onChangeText={setCustomKmText}
-                  placeholder="e.g. 15"
-                  placeholderTextColor={theme.textSecondary}
-                  keyboardType="decimal-pad"
-                  style={[styles.input, { color: theme.text }]}
-                />
-                {customKmText && !customKmValid ? (
-                  <ThemedText type="small" themeColor="textSecondary">
-                    Enter a number greater than 0.
-                  </ThemedText>
-                ) : null}
-              </>
+              <TextField
+                label="Goal distance (km)"
+                value={customKmText}
+                onChangeText={setCustomKmText}
+                placeholder="e.g. 15"
+                keyboardType="decimal-pad"
+                error={
+                  customKmText && !customKmValid
+                    ? "Enter a number greater than 0."
+                    : undefined
+                }
+              />
             ) : null}
 
-            <ThemedText type="smallBold">Race date</ThemedText>
+            <ThemedText type="label">Race date</ThemedText>
             <RaceDateField value={raceDate} onValueChange={setRaceDate} />
             {raceDate && !raceDateValid ? (
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="subhead" themeColor="error">
                 Race date must be at least 7 days from today.
               </ThemedText>
             ) : null}
 
             {error ? (
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="subhead" themeColor="textSecondary">
                 {error}
               </ThemedText>
             ) : null}
             {savedMessage ? (
-              <ThemedText type="small" themeColor="textSecondary">
+              <ThemedText type="subhead" themeColor="textSecondary">
                 {savedMessage}
               </ThemedText>
             ) : null}
 
-            <Pressable
-              onPress={handleSave}
+            <Button
+              title="Save"
+              variant="primary"
+              loading={isSubmitting}
               disabled={isSubmitting || !canSave}
-              style={({ pressed }) => [
-                styles.submitButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <ThemedText type="linkPrimary">Save</ThemedText>
-            </Pressable>
-            <Pressable
+              onPress={handleSave}
+            />
+            <Button
+              title="Sign out"
+              variant="ghost"
               onPress={signOut}
-              style={({ pressed }) => [
-                styles.submitButton,
-                pressed && styles.pressed,
-              ]}
-            >
-              <ThemedText type="linkPrimary">Sign out</ThemedText>
-            </Pressable>
-          </ThemedView>
+            />
+          </Card>
         </SafeAreaView>
       </ThemedView>
     </Pressable>
@@ -238,34 +226,20 @@ const styles = StyleSheet.create({
   },
   safeArea: {
     flex: 1,
-    alignItems: "center",
+    width: "100%",
+    maxWidth: MaxContentWidth,
+    alignSelf: "center",
     paddingHorizontal: Spacing.four,
-    paddingTop: Spacing.five,
+    paddingTop: Spacing.four,
+    gap: Spacing.four,
   },
   title: {
-    marginBottom: Spacing.five,
+    paddingTop: Spacing.four,
   },
   form: {
-    width: "100%",
-    maxWidth: MaxContentWidth / 2,
-    borderRadius: Spacing.two,
-    padding: Spacing.four,
-    gap: Spacing.three,
-  },
-  input: {
-    borderRadius: Spacing.one,
-    paddingHorizontal: Spacing.three,
-    paddingVertical: Spacing.two,
-    fontSize: 16,
+    alignSelf: "stretch",
   },
   host: {
     width: "100%",
-  },
-  submitButton: {
-    alignItems: "center",
-    paddingVertical: Spacing.two,
-  },
-  pressed: {
-    opacity: 0.6,
   },
 })
