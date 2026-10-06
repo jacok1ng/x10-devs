@@ -1,9 +1,9 @@
 ---
 change_id: redesign-app
 title: Redesign app with a new design system across all screens
-status: implementing
+status: implemented
 created: 2026-10-05
-updated: 2026-10-05
+updated: 2026-10-06
 archived_at: null
 ---
 

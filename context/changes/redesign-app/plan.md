@@ -402,7 +402,7 @@ Not applicable — no data model or schema changes. `ThemedText`'s `type` prop v
 
 #### Manual
 
-- [ ] 2.3 Each new component (Button variants/sizes/states, Card flat/elevated, TextField default/focused/error, EmptyState), temporarily previewed in the app, renders with correct colors, radius, and spacing in both light and dark mode
+- [x] 2.3 Each new component (Button variants/sizes/states, Card flat/elevated, TextField default/focused/error, EmptyState), temporarily previewed in the app, renders with correct colors, radius, and spacing in both light and dark mode
 
 ### Phase 3: Navigation shell
 
@@ -453,10 +453,10 @@ Not applicable — no data model or schema changes. `ThemedText`'s `type` prop v
 
 #### Automated
 
-- [x] 7.1 Lint passes: `npm run lint`
-- [x] 7.2 Type checking passes: `npm run typecheck`
-- [x] 7.3 Full regression check: `npm run test`
+- [x] 7.1 Lint passes: `npm run lint` — ad3db04
+- [x] 7.2 Type checking passes: `npm run typecheck` — ad3db04
+- [x] 7.3 Full regression check: `npm run test` — ad3db04
 
 #### Manual
 
-- [x] 7.4 Profile form saves correctly with the new UI, validation errors render via TextField, native Picker/RaceDateField controls still work, Sign out works; verified in both light and dark mode; whole app feels visually consistent end-to-end
+- [x] 7.4 Profile form saves correctly with the new UI, validation errors render via TextField, native Picker/RaceDateField controls still work, Sign out works; verified in both light and dark mode; whole app feels visually consistent end-to-end — ad3db04
