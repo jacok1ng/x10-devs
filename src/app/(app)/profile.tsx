@@ -208,11 +208,7 @@ export default function ProfileScreen() {
               disabled={isSubmitting || !canSave}
               onPress={handleSave}
             />
-            <Button
-              title="Sign out"
-              variant="ghost"
-              onPress={signOut}
-            />
+            <Button title="Sign out" variant="ghost" onPress={signOut} />
           </Card>
         </SafeAreaView>
       </ThemedView>
