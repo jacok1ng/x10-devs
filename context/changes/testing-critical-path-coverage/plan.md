@@ -26,8 +26,8 @@ that:
    correct session count and no distance exceeding the single safe growth step.
 2. A `startDate` on or after `raceDate` (a state the DB should prevent but the
    generator does not itself guard) still returns a well-formed plan — `weeks
-   >= 1`, no negative/NaN distances — pinning current defensive behavior
-   instead of leaving it an unverified assumption.
+   > = 1`, no negative/NaN distances — pinning current defensive behavior
+   > instead of leaving it an unverified assumption.
 
 Verification: `npm run test` (Vitest) passes, including the two new cases;
 `npm run typecheck` and `npm run lint` stay clean.

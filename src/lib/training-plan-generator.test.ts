@@ -1,11 +1,11 @@
-import { describe, expect, it } from "vitest"
+import { generateTrainingPlan } from "@/lib/training-plan-generator"
+import type { ExperienceLevel } from "@/types/profile"
 import {
   SESSIONS_PER_WEEK,
   WEEKDAY_PATTERN,
   WEEKLY_INCREASE_PCT,
 } from "@/types/training-plan"
-import { generateTrainingPlan } from "@/lib/training-plan-generator"
-import type { ExperienceLevel } from "@/types/profile"
+import { describe, expect, it } from "vitest"
 
 const START_DATE = "2026-01-05"
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
@@ -55,16 +55,19 @@ describe("generateTrainingPlan", () => {
   it.each([
     ["intermediate", 22, 24.2],
     ["advanced", 23, 26.45],
-  ] as const)("reaches the goal for %s progression", (level, secondWeek, thirdWeek) => {
-    const plan = planForLevel(level)
-    const totals = weeklySessionTotals(plan.sessions)
+  ] as const)(
+    "reaches the goal for %s progression",
+    (level, secondWeek, thirdWeek) => {
+      const plan = planForLevel(level)
+      const totals = weeklySessionTotals(plan.sessions)
 
-    expect(plan.reachedGoal).toBe(true)
-    expect(plan.peakWeeklyKm).toBe(30)
-    expect(totals[0]).toBeCloseTo(20, 0)
-    expect(totals[1]).toBeCloseTo(secondWeek, 0)
-    expect(totals[2]).toBeCloseTo(thirdWeek, 0)
-  })
+      expect(plan.reachedGoal).toBe(true)
+      expect(plan.peakWeeklyKm).toBe(30)
+      expect(totals[0]).toBeCloseTo(20, 0)
+      expect(totals[1]).toBeCloseTo(secondWeek, 0)
+      expect(totals[2]).toBeCloseTo(thirdWeek, 0)
+    },
+  )
 
   it("reports a shortfall without exceeding the safe weekly growth", () => {
     const plan = generateTrainingPlan({
@@ -113,7 +116,11 @@ describe("generateTrainingPlan", () => {
     expect(totals.map((distance) => Math.round(distance * 10) / 10)).toEqual([
       0, 0.9, 2.1, 3, 3.9,
     ])
-    expect(totals.every((distance, index) => index === 0 || distance > totals[index - 1])).toBe(true)
+    expect(
+      totals.every(
+        (distance, index) => index === 0 || distance > totals[index - 1],
+      ),
+    ).toBe(true)
   })
 
   it("places sessions on the configured weekdays and before race day", () => {
@@ -127,14 +134,17 @@ describe("generateTrainingPlan", () => {
       startDate: START_DATE,
     })
 
-    expect(plan.sessions).toHaveLength(plan.weeks * SESSIONS_PER_WEEK[experienceLevel])
+    expect(plan.sessions).toHaveLength(
+      plan.weeks * SESSIONS_PER_WEEK[experienceLevel],
+    )
     for (const session of plan.sessions) {
       const sessionDay = Date.parse(`${session.date}T00:00:00.000Z`)
       const weekStart =
         Date.parse(`${START_DATE}T00:00:00.000Z`) +
         (session.weekNumber - 1) * 7 * MILLISECONDS_PER_DAY
-      const weekday =
-        Math.floor((sessionDay - weekStart) / MILLISECONDS_PER_DAY)
+      const weekday = Math.floor(
+        (sessionDay - weekStart) / MILLISECONDS_PER_DAY,
+      )
 
       expect(WEEKDAY_PATTERN[experienceLevel]).toContain(weekday)
       expect(session.date < raceDate).toBe(true)
@@ -175,21 +185,24 @@ describe("generateTrainingPlan", () => {
   it.each([
     ["a zero-day gap", 0],
     ["a negative one-day gap", -1],
-  ] as const)("never produces a negative or invalid plan for %s", (_label, dayOffset) => {
-    const plan = generateTrainingPlan({
-      currentMileageKm: 20,
-      experienceLevel: "intermediate",
-      goalDistanceKm: 30,
-      raceDate: dateAfterDays(dayOffset),
-      startDate: START_DATE,
-    })
+  ] as const)(
+    "never produces a negative or invalid plan for %s",
+    (_label, dayOffset) => {
+      const plan = generateTrainingPlan({
+        currentMileageKm: 20,
+        experienceLevel: "intermediate",
+        goalDistanceKm: 30,
+        raceDate: dateAfterDays(dayOffset),
+        startDate: START_DATE,
+      })
 
-    expect(plan.weeks).toBeGreaterThanOrEqual(1)
-    expect(Number.isFinite(plan.peakWeeklyKm)).toBe(true)
-    expect(plan.peakWeeklyKm).toBeGreaterThanOrEqual(0)
-    for (const session of plan.sessions) {
-      expect(Number.isFinite(session.distanceKm)).toBe(true)
-      expect(session.distanceKm).toBeGreaterThanOrEqual(0)
-    }
-  })
+      expect(plan.weeks).toBeGreaterThanOrEqual(1)
+      expect(Number.isFinite(plan.peakWeeklyKm)).toBe(true)
+      expect(plan.peakWeeklyKm).toBeGreaterThanOrEqual(0)
+      for (const session of plan.sessions) {
+        expect(Number.isFinite(session.distanceKm)).toBe(true)
+        expect(session.distanceKm).toBeGreaterThanOrEqual(0)
+      }
+    },
+  )
 })
