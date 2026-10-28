@@ -74,7 +74,7 @@ orchestrator updates Status as artifacts appear on disk.
 
 | #   | Phase name                       | Goal (one line)                                                                      | Risks covered | Test types                                                 | Status        | Change folder                                     |
 | --- | -------------------------------- | ------------------------------------------------------------------------------------ | ------------- | ---------------------------------------------------------- | ------------- | ------------------------------------------------- |
-| 1   | Critical-path coverage           | Defend the data-leak and plan-math risks at the cheapest real-signal layer           | #1, #2        | integration (local Supabase/RLS) + unit (generator matrix) | change opened | `context/changes/testing-critical-path-coverage/` |
+| 1   | Critical-path coverage           | Defend the data-leak and plan-math risks at the cheapest real-signal layer           | #1, #2        | integration (local Supabase/RLS) + unit (generator matrix) | #2 shipped (unit); #1 deferred — no local Supabase/RLS stack available, needs its own phase | `context/changes/testing-critical-path-coverage/` |
 | 2   | Persistence & guardrail coverage | Defend the persistence hooks, the no-plan guardrail, and validation-divergence risks | #3, #4, #5    | integration (mocked client) + component                    | not started   | —                                                 |
 | 3   | Quality-gates wiring             | Wire a test gate into CI — today CI runs lint+typecheck only, no tests at all        | cross-cutting | gates                                                      | not started   | —                                                 |
 
@@ -117,7 +117,14 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.1 Adding a unit test (pure logic)
 
-- TBD — see §3 Phase 1 (plan-generation progression matrix pattern).
+- Pattern shipped in `src/lib/training-plan-generator.test.ts`: derive expected
+  values from the documented per-level constants (`WEEKLY_INCREASE_PCT`,
+  `SESSIONS_PER_WEEK`, `WEEKDAY_PATTERN` in `src/types/training-plan.ts`) or
+  from an external DB constraint (e.g. the minimum race-horizon), never from
+  re-running the function under test. Boundary cases (DB's minimum horizon,
+  a zero/negative day gap) get their own `it.each` blocks alongside the
+  representative-matrix cases — see Phase 1 of
+  `context/changes/testing-critical-path-coverage/plan.md`.
 
 ### 6.2 Adding an RLS / local-backend integration test
 

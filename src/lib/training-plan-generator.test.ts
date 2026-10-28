@@ -140,4 +140,56 @@ describe("generateTrainingPlan", () => {
       expect(session.date < raceDate).toBe(true)
     }
   })
+
+  it.each([
+    ["beginner", 25],
+    ["intermediate", 30],
+    ["advanced", 30],
+  ] as const)(
+    "produces a 1-week plan at the database's minimum 7-day race horizon for %s",
+    (experienceLevel, goalDistanceKm) => {
+      const raceDate = dateAfterDays(7)
+      const plan = generateTrainingPlan({
+        currentMileageKm: 20,
+        experienceLevel,
+        goalDistanceKm,
+        raceDate,
+        startDate: START_DATE,
+      })
+
+      expect(plan.weeks).toBe(1)
+      expect(plan.peakWeeklyKm).toBeLessThanOrEqual(
+        plan.startingWeeklyKm * (1 + WEEKLY_INCREASE_PCT[experienceLevel]),
+      )
+      expect(plan.sessions).toHaveLength(SESSIONS_PER_WEEK[experienceLevel])
+      for (const session of plan.sessions) {
+        expect(session.distanceKm).toBeGreaterThan(0)
+        expect(session.date < raceDate).toBe(true)
+      }
+    },
+  )
+
+  // Pins current defensive behavior for a startDate/raceDate gap the DB's
+  // own `race_date >= current_date + 7 days` constraint should already
+  // prevent from reaching this function — not an intentionally designed case.
+  it.each([
+    ["a zero-day gap", 0],
+    ["a negative one-day gap", -1],
+  ] as const)("never produces a negative or invalid plan for %s", (_label, dayOffset) => {
+    const plan = generateTrainingPlan({
+      currentMileageKm: 20,
+      experienceLevel: "intermediate",
+      goalDistanceKm: 30,
+      raceDate: dateAfterDays(dayOffset),
+      startDate: START_DATE,
+    })
+
+    expect(plan.weeks).toBeGreaterThanOrEqual(1)
+    expect(Number.isFinite(plan.peakWeeklyKm)).toBe(true)
+    expect(plan.peakWeeklyKm).toBeGreaterThanOrEqual(0)
+    for (const session of plan.sessions) {
+      expect(Number.isFinite(session.distanceKm)).toBe(true)
+      expect(session.distanceKm).toBeGreaterThanOrEqual(0)
+    }
+  })
 })
