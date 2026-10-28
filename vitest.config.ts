@@ -8,6 +8,9 @@ export default defineConfig({
     },
   },
   test: {
-    include: ["src/lib/training-plan-generator.test.ts"],
+    include: [
+      "src/lib/training-plan-generator.test.ts",
+      "scripts/__tests__/agent-hooks.test.ts",
+    ],
   },
 })
