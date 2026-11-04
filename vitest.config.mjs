@@ -8,6 +8,7 @@ export default defineConfig({
     },
   },
   test: {
+    pool: "forks",
     include: [
       "src/lib/training-plan-generator.test.ts",
       "scripts/__tests__/agent-hooks.test.ts",

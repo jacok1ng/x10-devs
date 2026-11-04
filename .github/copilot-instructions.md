@@ -1,59 +1,25 @@
 <!-- BEGIN @przeprogramowani/10x-cli -->
 
-## 10xDevs AI Toolkit - Module 3, Lesson 3 (10xDevs 4.0 Hooks)
+## 10xDevs AI Toolkit - Module 4, Lesson 2 (Project Map)
 
-Treat a hook as a **quality gate the harness runs for the agent**, not a script you hope the agent notices. Hooks run outside the model, so they survive context compaction and forgotten instructions — but only a hook whose signal actually reaches the agent closes the loop:
+Get up to speed in an unfamiliar or legacy repo from evidence, not from directory trees: **Wide Scan first, Deep Focus later.**
 
 ```
-test-plan.md "Quality Gates" -> pick the moment per gate -> /10x-configure-hook -> prove with sample JSON -> watch the agent fix a deliberate error
+git history + dependency graph + contributors -> context/map/repo-map.md -> focused /10x-research
 ```
 
 ### Task Router - Where to start
 
-| Skill | Use it when |
+| Skill / prompt | Use it when |
 | --- | --- |
-| `/10x-configure-hook` | Turning the gates from `context/foundation/test-plan.md` into agent hooks, fixing hooks that fire but the agent never reacts to, or auditing an existing hook config. It detects the harness from the repo and carries dated per-harness references. |
-| `/10x-test-plan --status` | Read the current gates and rollout state. Changing which gates exist belongs to Lesson 1, not here. |
-| `/10x-new` -> `/10x-research` -> `/10x-plan` -> `/10x-implement` | A hook surfaced a failure the agent cannot fix with a trivial correction (wrong business logic, flaky integration). Open a change instead of looping the hook. |
+| `/10x-repo-map` | One-run Project Map. It ranks business capabilities by criticality × buzz, keeps its evidence in `context/map/evidence/`, and writes `context/map/repo-map.md` with risk zones, a first-day reading list and explicit unknowns. Use `--replace` to refresh; the previous run moves to `context/archive/`. |
+| `m4l2-1-territory-git-history` -> `m4l2-2-structure-dependency-cruiser` -> `m4l2-3-contributors-git` -> `m4l2-repo-map-synthesis` | The same map built step by step, one artifact at a time, so you can see what each evidence source adds. |
+| `/10x-research` | A question about one feature or area. The map covers breadth and takes no target; depth belongs to research. |
 
-### Hook lifecycle
+### Hard rules
 
-1. **Trigger** — an event in the harness: a tool finished editing a file, the agent is about to end its turn.
-2. **Matcher** — narrows which tool calls or files the hook reacts to. Not every harness honours matchers the same way.
-3. **Handler** — usually a shell command or script that reads the event payload as JSON on stdin.
-4. **Signal** — what the hook returns. The exit code, stderr, stdout and JSON fields mean different things in different harnesses, and only one channel per event actually reaches the agent. **The signal channel differs per harness — check the skill's references before writing or reviewing a hook.**
-
-A hook that runs but sends its message down the wrong channel is the most common failure: the user sees "hook error", the agent sees nothing and keeps going.
-
-### Moments and layers
-
-The slower the check, the rarer the moment:
-
-| Moment | Typical checks | Reaches the agent? |
-| --- | --- | --- |
-| Per edit | Lint/format of **the edited file only**; related tests if they are fast | Yes, mid-work |
-| End of turn (Stop or its equivalent) | Lint + tests for every file changed this turn, whole-project typecheck | Yes, before the agent hands back |
-| Pre-commit (git) | Lint + tests on staged files; catches edits made without the agent | No — blocks the commit |
-| Pre-push (git) | Heavier suites, e2e that run locally | No — blocks the push |
-| CI | Integration, shared state, infrastructure you do not have locally | No — PR feedback |
-
-Local layers do not replace CI; each one saves a CI round-trip. Start with one per-edit lint hook and one end-of-turn typecheck, then add layers when you see what escapes.
-
-### Contract
-
-- Read the gates from the "Quality Gates" section of `context/foundation/test-plan.md` (by title, not section number). A gate the plan explicitly defers stays deferred unless the user overrides it — quote the deferral when you ask.
-- Per-edit hooks check only the file that was edited. Never run `--fix` or a linter over the whole project on every edit.
-- End-of-turn hooks that can send the agent back must stop after one retry (the harness's "already continued" flag or equivalent), so an unfixable error does not loop.
-- Per-edit hooks only see the harness's edit tools; a file rewritten through a shell command skips them. The end-of-turn hook re-checks every file changed this turn (`git diff`), so it is the net for those edits.
-- Timeouts are usually in **seconds**. Check the unit before copying a number.
-- Prove every hook before trusting it: run the script with a sample payload on a deliberately broken file and on a clean one, then revert the error.
-- Never overwrite existing hook config silently. Audit it, name the defects, merge, and show the diff.
-
-### Lesson boundaries
-
-- Do not change the risk strategy or the gate definitions — that is Lesson 1 (`/10x-test-plan`).
-- Do not write new tests here — hooks only run the tests Lesson 2 produced.
-- Do not write E2E scenarios or browser verification — that is Lesson 4.
-- Do not author CI pipelines or install git-hook managers unasked; recommend pre-commit/pre-push gates, let the user decide.
+- **Let tools collect evidence outside the context window.** Use git, the forge and graph tools to gather data, then interpret only their condensed output. Never read the repo file by file.
+- **Exclude the noise.** Leave out lockfiles, generated code, bulk formatting commits, bot commits and agent-authored commits when ranking activity.
+- **Unknowns are part of the map.** Mark what the evidence can't show as unknown instead of filling the gap with a guess.
 
 <!-- END @przeprogramowani/10x-cli -->
