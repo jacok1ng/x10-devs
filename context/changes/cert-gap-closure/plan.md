@@ -240,10 +240,10 @@ No new database migration is required for session mileage editing or deleting pl
 
 #### Automated
 
-- [x] 1.1 Unit tests for edit/delete hook actions pass with `npm run test`
-- [x] 1.2 Type checking passes with `npm run typecheck`
-- [x] 1.3 Linting passes with `npm run lint`
-- [x] 1.4 Hook exports owner-scoped edit/delete actions
+- [x] 1.1 Unit tests for edit/delete hook actions pass with `npm run test` — 6aaa7cb
+- [x] 1.2 Type checking passes with `npm run typecheck` — 6aaa7cb
+- [x] 1.3 Linting passes with `npm run lint` — 6aaa7cb
+- [x] 1.4 Hook exports owner-scoped edit/delete actions — 6aaa7cb
 
 #### Manual
 
@@ -257,12 +257,12 @@ No new database migration is required for session mileage editing or deleting pl
 
 #### Automated
 
-- [ ] 2.1 Existing generator suite passes with `npm run test`
-- [ ] 2.2 Persistence-hook success/error tests pass
-- [ ] 2.3 Repeated edit/delete calls do not duplicate local state
-- [ ] 2.4 Guardrail rendering tests pass
-- [ ] 2.5 Type checking passes with `npm run typecheck`
-- [ ] 2.6 Linting passes with `npm run lint`
+- [x] 2.1 Existing generator suite passes with `npm run test`
+- [x] 2.2 Persistence-hook success/error tests pass
+- [x] 2.3 Repeated edit/delete calls do not duplicate local state
+- [x] 2.4 Guardrail rendering tests pass
+- [x] 2.5 Type checking passes with `npm run typecheck`
+- [x] 2.6 Linting passes with `npm run lint`
 
 #### Manual
 

@@ -102,6 +102,24 @@ describe("generateTrainingPlan", () => {
     expect(weeklySessionTotals(plan.sessions)).toEqual([16, 16, 16, 16])
   })
 
+    it.each([
+      ["beginner", 3],
+      ["intermediate", 4],
+      ["advanced", 5],
+    ] as const)(
+      "keeps the progression matrix internally consistent for %s",
+      (experienceLevel, sessionsPerWeek) => {
+        const plan = planForLevel(experienceLevel)
+        const totals = weeklySessionTotals(plan.sessions)
+
+        expect(plan.sessions).toHaveLength(plan.weeks * sessionsPerWeek)
+        expect(totals).toHaveLength(plan.weeks)
+        expect(plan.startingWeeklyKm).toBe(20)
+        expect(Math.abs(plan.peakWeeklyKm - Math.max(...totals))).toBeLessThanOrEqual(0.2)
+        expect(totals.every((total) => total <= 30)).toBe(true)
+      },
+    )
+
   it("continues growing from zero using the 1 km weekly growth-step floor", () => {
     const plan = generateTrainingPlan({
       currentMileageKm: 0,
