@@ -67,6 +67,9 @@ function main() {
     }
   }
 
+  // Vitest can load duplicate runner modules when Windows drive-letter casing differs.
+  process.chdir(fs.realpathSync.native(process.cwd()))
+
   // Already sent the agent back once this turn — let it finish rather than loop.
   if (input.stop_hook_active === true) process.exit(0)
 
@@ -93,7 +96,7 @@ function main() {
     if (!lint.ok) report += `ESLint errors in changed files:\n${lint.out}\n\n`
   }
 
-  // The configured suite is one file, ~200ms — cheap enough to always run.
+  // Run the configured suite on every changed worktree.
   const tests = run(npxBin, ["vitest", "run"])
   if (!tests.ok) report += `Tests fail:\n${tests.out}\n\n`
 

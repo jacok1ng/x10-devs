@@ -49,6 +49,13 @@ if (action === "eslint") {
 }
 
 if (action === "vitest") {
+  if (
+    fs.existsSync(".vitest-require-canonical-cwd") &&
+    process.cwd() !== fs.realpathSync.native(process.cwd())
+  ) {
+    process.stdout.write("vitest cwd is not canonical\\n")
+    process.exit(1)
+  }
   if (fs.existsSync(".vitest-should-fail")) {
     process.stdout.write("fake vitest failure\\n")
     process.exit(1)
@@ -234,6 +241,24 @@ describe("lint-edited-file.js (per-edit hook)", () => {
 })
 
 describe("end-of-turn.js (Stop hook)", () => {
+  it.skipIf(process.platform !== "win32")(
+    "canonicalizes a lowercase drive letter before launching the test runner",
+    () => {
+      const marker = writeFile(".vitest-require-canonical-cwd", "")
+      const canonicalCwd = fs.realpathSync.native(tmpDir)
+      const lowercaseDriveCwd =
+        canonicalCwd[0].toLowerCase() + canonicalCwd.slice(1)
+
+      try {
+        const out = runHook(STOP_SCRIPT, { cwd: lowercaseDriveCwd })
+        // Earlier cases leave lint failures in this shared fixture.
+        expect(out).not.toContain("Tests fail:")
+      } finally {
+        fs.rmSync(marker)
+      }
+    },
+  )
+
   it("blocks when a changed file has a lint error, a failing test and a failing typecheck", () => {
     writeFile("stop-broken.ts", `const x = 1 // ${LINT_ERROR_MARKER}\n`)
     writeFile(".vitest-should-fail", "")

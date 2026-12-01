@@ -1,0 +1,15 @@
+{
+  "servers": {
+    "figma": {
+      "type": "http",
+      "url": "https://mcp.figma.com/mcp"
+    },
+    "stitch": {
+      "type": "http",
+      "url": "https://stitch.googleapis.com/mcp",
+      "headers": {
+        "X-Goog-Api-Key": "AQ.Ab8RN6IIXpzI9p5ltuElQRmfzZT0Pn0UhewhgjdubmCIvbKPGw"
+      }
+    }
+  }
+}
