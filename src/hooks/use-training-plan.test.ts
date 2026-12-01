@@ -209,6 +209,28 @@ describe("useTrainingPlan mutations", () => {
     expect(getResult().sessions).toEqual([])
   })
 
+  it("surfaces plan deletion errors and preserves plan state", async () => {
+    const getResult = renderHook()
+    await loadExistingPlan(getResult)
+    responses.push({ data: null, error: { message: "plan delete failed" } })
+
+    expect(await getResult().deletePlan()).toEqual({
+      error: "plan delete failed",
+    })
+    expect(getResult().plan).toEqual(existingPlan)
+    expect(getResult().sessions).toEqual([existingSession])
+  })
+
+  it("clears plan and session state only after successful plan deletion", async () => {
+    const getResult = renderHook()
+    await loadExistingPlan(getResult)
+    responses.push({ data: { id: "plan-1" }, error: null })
+
+    expect(await getResult().deletePlan()).toEqual({ error: null })
+    expect(getResult().plan).toBeNull()
+    expect(getResult().sessions).toEqual([])
+  })
+
   it("surfaces confirm errors without marking the session complete", async () => {
     const getResult = renderHook()
     await loadExistingPlan(getResult)

@@ -1,7 +1,7 @@
 ---
 change_id: cert-gap-closure
 title: 10xBuilder cert-gap closure
-status: implemented
+status: impl_reviewed
 created: 2026-12-01
 updated: 2026-12-01
 archived_at: null

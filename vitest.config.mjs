@@ -11,6 +11,7 @@ export default defineConfig({
     pool: "forks",
     include: [
       "src/lib/training-plan-generator.test.ts",
+      "src/lib/home-state.test.ts",
       "src/hooks/use-training-plan.test.ts",
       "src/hooks/use-profile.test.ts",
       "src/components/empty-state.test.tsx",

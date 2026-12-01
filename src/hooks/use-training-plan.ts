@@ -292,66 +292,49 @@ export function useTrainingPlan() {
         startDate: nextMondayOnOrAfterToday(),
       })
 
-      const { error: deleteError } = await supabase
-        .from("training_plans")
-        .delete()
-        .eq("user_id", session.user.id)
-
-      if (deleteError) {
-        setError(deleteError.message)
-        return { error: deleteError.message }
-      }
-
-      setPlan(null)
-      setSessions([])
-
-      const { data: insertedPlan, error: insertPlanError } = await supabase
-        .from("training_plans")
-        .insert({
-          user_id: session.user.id,
-          experience_level: profile.experience_level,
-          goal_type: profile.goal_type,
-          goal_distance_km: profile.goal_distance_km,
-          race_date: profile.race_date,
-          weekly_increase_pct: WEEKLY_INCREASE_PCT[profile.experience_level],
-          sessions_per_week: SESSIONS_PER_WEEK[profile.experience_level],
-          starting_weekly_km: generated.startingWeeklyKm,
-          peak_weekly_km: generated.peakWeeklyKm,
-          reached_goal: generated.reachedGoal,
-        })
-        .select("*")
-        .single()
-
-      if (insertPlanError) {
-        setError(insertPlanError.message)
-        return { error: insertPlanError.message }
-      }
-
       const sessionRows = generated.sessions.map((generatedSession) => ({
-        plan_id: insertedPlan.id,
-        user_id: session.user.id,
         week_number: generatedSession.weekNumber,
         session_date: generatedSession.date,
         distance_km: generatedSession.distanceKm,
       }))
 
-      let insertedSessions: TrainingSessionRow[] = []
-      if (sessionRows.length > 0) {
-        const { data, error: insertSessionsError } = await supabase
-          .from("training_sessions")
-          .insert(sessionRows)
-          .select("*")
+      const { data, error: replaceError } = await supabase.rpc(
+        "replace_training_plan",
+        {
+          p_user_id: session.user.id,
+          p_plan: {
+            experience_level: profile.experience_level,
+            goal_type: profile.goal_type,
+            goal_distance_km: profile.goal_distance_km,
+            race_date: profile.race_date,
+            weekly_increase_pct: WEEKLY_INCREASE_PCT[profile.experience_level],
+            sessions_per_week: SESSIONS_PER_WEEK[profile.experience_level],
+            starting_weekly_km: generated.startingWeeklyKm,
+            peak_weekly_km: generated.peakWeeklyKm,
+            reached_goal: generated.reachedGoal,
+          },
+          p_sessions: sessionRows,
+        },
+      )
 
-        if (insertSessionsError) {
-          setError(insertSessionsError.message)
-          return { error: insertSessionsError.message }
-        }
-
-        insertedSessions = data
+      if (replaceError) {
+        setError(replaceError.message)
+        return { error: replaceError.message }
       }
 
-      setPlan(insertedPlan)
-      setSessions(insertedSessions)
+      if (
+        !data ||
+        typeof data !== "object" ||
+        !("plan" in data) ||
+        !("sessions" in data)
+      ) {
+        const message = "Unable to read the generated training plan"
+        setError(message)
+        return { error: message }
+      }
+
+      setPlan(data.plan as TrainingPlanRow)
+      setSessions(data.sessions as TrainingSessionRow[])
       return { error: null }
     } catch (generateError: unknown) {
       const message =

@@ -12,6 +12,7 @@ import { BottomTabInset, MaxContentWidth, Radius, Spacing } from "@/constants/th
 import { useProfile } from "@/hooks/use-profile"
 import { useTheme } from "@/hooks/use-theme"
 import { useTrainingPlan } from "@/hooks/use-training-plan"
+import { resolveHomeState } from "@/lib/home-state"
 
 export default function HomeScreen() {
   const theme = useTheme()
@@ -37,6 +38,12 @@ export default function HomeScreen() {
     profile.goal_distance_km !== null &&
     profile.race_date !== null,
   )
+  const homeState = resolveHomeState({
+    isLoading: isScreenLoading,
+    planExists: plan !== null,
+    isProfileComplete,
+    generationError: actionError,
+  })
   const actionDisabled =
     isScreenLoading || isGenerating || isDeleting || isDeleteConfirming || !isProfileComplete
   const weekCount = sessions.reduce(
@@ -114,11 +121,11 @@ export default function HomeScreen() {
           </ThemedText>
         </Card>
 
-        {isScreenLoading ? (
+        {homeState === "loading" ? (
           <ThemedText themeColor="textSecondary">
             Loading your plan...
           </ThemedText>
-        ) : plan ? (
+        ) : plan && homeState === "plan" ? (
           <>
             <View style={styles.summary}>
               <ThemedText type="headline">Plan summary</ThemedText>
@@ -166,7 +173,7 @@ export default function HomeScreen() {
           />
         )}
 
-        {!isProfileComplete && !isScreenLoading && (
+        {homeState === "incomplete-profile" && (
           <ThemedText type="subhead" themeColor="textSecondary">
             Complete your profile before generating a training plan.
           </ThemedText>
