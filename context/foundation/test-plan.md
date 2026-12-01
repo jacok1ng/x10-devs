@@ -6,7 +6,7 @@
 >
 > Refresh: re-run `/10x-test-plan --refresh` when stale (see §8).
 >
-> Last updated: 2026-10-06
+> Last updated: 2026-12-01
 
 ## 1. Strategy
 
@@ -74,9 +74,9 @@ orchestrator updates Status as artifacts appear on disk.
 
 | #   | Phase name                       | Goal (one line)                                                                      | Risks covered | Test types                                                 | Status                                                                                      | Change folder                                     |
 | --- | -------------------------------- | ------------------------------------------------------------------------------------ | ------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------- | ------------------------------------------------- |
-| 1   | Critical-path coverage           | Defend the data-leak and plan-math risks at the cheapest real-signal layer           | #1, #2        | integration (local Supabase/RLS) + unit (generator matrix) | #2 shipped (unit); #1 deferred — no local Supabase/RLS stack available, needs its own phase | `context/changes/testing-critical-path-coverage/` |
-| 2   | Persistence & guardrail coverage | Defend the persistence hooks, the no-plan guardrail, and validation-divergence risks | #3, #4, #5    | integration (mocked client) + component                    | not started                                                                                 | —                                                 |
-| 3   | Quality-gates wiring             | Wire a test gate into CI — today CI runs lint+typecheck only, no tests at all        | cross-cutting | gates                                                      | not started                                                                                 | —                                                 |
+| 1   | Critical-path coverage           | Defend the data-leak and plan-math risks at the cheapest real-signal layer           | #1, #2        | unit (generator matrix); RLS integration deferred           | Generator unit coverage shipped; cross-account RLS remains untested because no local Supabase/RLS stack is configured | `context/changes/testing-critical-path-coverage/` |
+| 2   | Persistence & guardrail coverage | Defend the persistence hooks, guardrails, and validation boundaries                | #3, #4, #5    | unit (mocked persistence boundary) + component              | #3 and selected #4 cases shipped: `src/hooks/use-training-plan.test.ts`, `src/hooks/use-profile.test.ts`, `src/components/empty-state.test.tsx`; #5 validation-boundary coverage remains outstanding; no RLS or e2e coverage | `context/changes/cert-gap-closure/` |
+| 3   | Quality-gates wiring             | Run the Vitest suite alongside lint and typecheck in GitHub Actions                  | cross-cutting | CI gates                                                   | Shipped: `.github/workflows/ci.yml` runs `npm run lint`, `npm run typecheck`, and `npm run test` on pushes to `main` and pull requests | `context/changes/cert-gap-closure/` |
 
 No AI-native phase is included: no vision-heavy or ambiguous-output risk
 surfaced this round. A post-edit hook is noted as a future _recommended_
@@ -86,10 +86,10 @@ gate in §5, but configuring it is out of this rollout's scope.
 
 | Layer                     | Tool                                                         | Version   | Notes                                                                                                                                                 |
 | ------------------------- | ------------------------------------------------------------ | --------- | ----------------------------------------------------------------------------------------------------------------------------------------------------- |
-| unit + integration        | Vitest                                                       | ^5.0.3    | configured; currently scoped to one file only — Phase 1/2 expand scope                                                                                |
-| RLS / local backend stack | Supabase CLI local dev stack (Postgres + PostgREST + GoTrue) | n/a (CLI) | needed for Phase 1's data-leak risk (#1) — mocking the client gives zero signal on RLS enforcement                                                    |
-| client mocking            | `vi.mock()` on the Supabase client                           | n/a       | for Phase 2's hook-logic tests (#3, #5) — mock only the network edge, never internal hook logic                                                       |
-| e2e                       | none planned this rollout                                    | n/a       | cost × signal: the integration + RLS layer already covers the critical paths cheaply for a solo-dev Expo Go app; revisit if the team or surface grows |
+| unit tests                | Vitest                                                       | ^5.0.3    | configured in `vitest.config.mjs`; includes generator, hook, empty-state, and agent-hook tests                                                       |
+| RLS / local backend stack | Supabase CLI local dev stack (Postgres + PostgREST + GoTrue) | n/a (CLI) | not configured; cross-account RLS risk (#1) remains untested — mocking the client gives zero signal on RLS enforcement                                |
+| client mocking            | `vi.mock()` on the Supabase client                           | n/a       | hook tests mock the Supabase module boundary and assert persistence success/error behavior; they do not prove RLS enforcement                           |
+| e2e                       | none planned this rollout                                    | n/a       | no browser/e2e coverage is configured or claimed; the current suite is unit-level                                                                    |
 | (optional) AI-native      | none this rollout                                            | n/a       | no AI-native layer justified by cost × signal this round                                                                                              |
 
 **Stack grounding tools (current session):**
@@ -117,30 +117,39 @@ the relevant rollout phase ships; before that, the sub-section reads
 
 ### 6.1 Adding a unit test (pure logic)
 
-- Pattern shipped in `src/lib/training-plan-generator.test.ts`: derive expected
-  values from the documented per-level constants (`WEEKLY_INCREASE_PCT`,
-  `SESSIONS_PER_WEEK`, `WEEKDAY_PATTERN` in `src/types/training-plan.ts`) or
-  from an external DB constraint (e.g. the minimum race-horizon), never from
-  re-running the function under test. Boundary cases (DB's minimum horizon,
-  a zero/negative day gap) get their own `it.each` blocks alongside the
-  representative-matrix cases — see Phase 1 of
-  `context/changes/testing-critical-path-coverage/plan.md`.
+- Vitest tests are included explicitly in `vitest.config.mjs`. The generator
+  pattern in `src/lib/training-plan-generator.test.ts` uses `describe`,
+  `it`/`it.each`, and `expect`; derive expected values from documented per-level
+  constants (`WEEKLY_INCREASE_PCT`, `SESSIONS_PER_WEEK`, `WEEKDAY_PATTERN` in
+  `src/types/training-plan.ts`) or external constraints, never by re-running
+  the function under test. Keep boundary cases in focused `it.each` tables.
+- The suite also includes `scripts/__tests__/agent-hooks.test.ts`; it verifies
+  the agent-hook scripts with isolated fixtures and stubs their tool binaries.
 
 ### 6.2 Adding an RLS / local-backend integration test
 
-- TBD — see §3 Phase 1 (data-isolation / cross-account access pattern).
+- Not implemented: no local Supabase/Postgres stack or RLS integration tests
+  are configured. Do not describe mocked-client tests as RLS coverage.
 
 ### 6.3 Adding a persistence-hook test (mocked backend client)
 
-- TBD — see §3 Phase 2 (error-surfacing and idempotency pattern).
+- Follow `src/hooks/use-training-plan.test.ts` and
+  `src/hooks/use-profile.test.ts`: use Vitest `vi.mock()` at the Supabase
+  module boundary, queue backend responses, and verify local state changes
+  only after success while errors preserve existing state. The training-plan
+  tests also cover rejected overlapping mutations. These are unit tests, not
+  database/RLS integration tests.
 
 ### 6.4 Adding a guardrail / empty-state component test
 
-- TBD — see §3 Phase 2 (failure-path rendering pattern).
+- `src/components/empty-state.test.tsx` checks visible next-step copy for the
+  no-plan and incomplete-profile cases using Vitest and mocked native UI
+  modules. It does not cover every screen loading or generation-failure state.
 
 ### 6.5 Per-rollout-phase notes
 
-(Appended by `/10x-implement` as each rollout phase lands.)
+- `cert-gap-closure` shipped the hook tests, these two empty-state cases, and
+  the CI test gate. No RLS integration or e2e coverage shipped.
 
 ## 7. What We Deliberately Don't Test
 
@@ -153,7 +162,7 @@ contributors should respect these unless the underlying assumption changes.
 
 ## 8. Freshness Ledger
 
-- Strategy (§1–§5) last reviewed: 2026-10-06
+- Strategy (§1–§5) last reviewed: 2026-12-01
 - Stack versions last verified: 2026-10-06
 - AI-native tool references last verified: 2026-10-06
 

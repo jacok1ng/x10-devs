@@ -56,7 +56,7 @@ Foundations poniżej zakładają, że to jest obecne i NIE odtwarzają tego od n
 - **Backend / API:** absent (celowo) — brak własnego serwera; logika i dane idą przez Supabase jako BaaS
 - **Data:** partial — tabela `profiles` + RLS istnieją (utworzone ręcznie w Supabase SQL editorze), ale brak schematu/migracji w repo i brak jakiegokolwiek schematu dla planów treningowych/treningów
 - **Auth:** present — Supabase Auth okablowany (`src/lib/supabase.ts`, `src/hooks/use-auth.tsx`), `Stack.Protected` guard w `src/app/_layout.tsx`, ekran `src/app/sign-in.tsx`
-- **Deploy / infra:** partial — CI (`.github/workflows/ci.yml`: lint + typecheck) działa; brak (celowo) pipeline'u build/deploy — projekt zostaje na Expo Go
+- **Deploy / infra:** partial — CI (`.github/workflows/ci.yml`: lint + typecheck + unit tests) działa; cloud hosting i wdrożenie do sklepów mobilnych nie są zaimplementowane (celowo). Expo Go służy wyłącznie do developmentu/testów, a wymaganie wdrożenia 10xBuilder nie jest spełnione.
 - **Observability:** absent — brak logowania błędów/metryk
 
 ## Foundations

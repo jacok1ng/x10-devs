@@ -257,12 +257,12 @@ No new database migration is required for session mileage editing or deleting pl
 
 #### Automated
 
-- [x] 2.1 Existing generator suite passes with `npm run test`
-- [x] 2.2 Persistence-hook success/error tests pass
-- [x] 2.3 Repeated edit/delete calls do not duplicate local state
-- [x] 2.4 Guardrail rendering tests pass
-- [x] 2.5 Type checking passes with `npm run typecheck`
-- [x] 2.6 Linting passes with `npm run lint`
+- [x] 2.1 Existing generator suite passes with `npm run test` — 5435716
+- [x] 2.2 Persistence-hook success/error tests pass — 5435716
+- [x] 2.3 Repeated edit/delete calls do not duplicate local state — 5435716
+- [x] 2.4 Guardrail rendering tests pass — 5435716
+- [x] 2.5 Type checking passes with `npm run typecheck` — 5435716
+- [x] 2.6 Linting passes with `npm run lint` — 5435716
 
 #### Manual
 
@@ -273,9 +273,9 @@ No new database migration is required for session mileage editing or deleting pl
 
 #### Automated
 
-- [ ] 3.1 CI runs `npm run test`
-- [ ] 3.2 CI test step is green
-- [ ] 3.3 CI lint and typecheck steps remain green
+- [x] 3.1 CI runs `npm run test`
+- [x] 3.2 CI test step is green
+- [x] 3.3 CI lint and typecheck steps remain green
 
 #### Manual
 

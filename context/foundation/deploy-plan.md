@@ -1,9 +1,15 @@
 ## Plan: GitHub CI + Supabase Auth Integration (EAS dropped)
 
+**Deployment status:** Supabase is the app's backend, not app hosting. Cloud
+hosting and mobile-store deployment are intentionally not implemented; Expo
+Go is a development/testing channel and does not satisfy the 10xBuilder
+deployment requirement.
+
 This app will not be submitted to the App Store or Play Store. All EAS build/update/submit
 work is out of scope, permanently. It runs during and after the MVP purely via **Expo Go**
 (`npm start` + scan QR) — zero build step. What remains: a basic GitHub Actions CI workflow
-on the existing repo, and Supabase as the FR-005 auth backend.
+on the existing repo, and Supabase as the FR-005 auth backend. CI checks code quality and
+tests; it does not deploy the app.
 
 **Steps** (grouped into 4 checkbox-tracked phases)
 
