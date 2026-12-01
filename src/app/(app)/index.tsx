@@ -1,3 +1,4 @@
+import { SymbolView } from "expo-symbols"
 import { useState } from "react"
 import { Platform, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
@@ -7,7 +8,7 @@ import { Card } from "@/components/card"
 import { EmptyState } from "@/components/empty-state"
 import { ThemedText } from "@/components/themed-text"
 import { ThemedView } from "@/components/themed-view"
-import { BottomTabInset, MaxContentWidth, Spacing } from "@/constants/theme"
+import { BottomTabInset, MaxContentWidth, Radius, Spacing } from "@/constants/theme"
 import { useProfile } from "@/hooks/use-profile"
 import { useTheme } from "@/hooks/use-theme"
 import { useTrainingPlan } from "@/hooks/use-training-plan"
@@ -65,17 +66,26 @@ export default function HomeScreen() {
         },
         Platform.OS === "web" && {
           paddingTop: Spacing.six,
-          paddingBottom: Spacing.four,
+          paddingBottom: Spacing.six + Spacing.five,
         },
       ]}
     >
       <ThemedView style={styles.container}>
-        <ThemedView style={styles.heading}>
-          <ThemedText type="title">Training plan</ThemedText>
-          <ThemedText themeColor="textSecondary">
+        <Card style={styles.heading}>
+          {plan && !isScreenLoading && (
+            <View style={[styles.headingIcon, { backgroundColor: theme.surfaceHigh }]}>
+              <SymbolView
+                name={{ ios: "checkmark.seal.fill", android: "verified", web: "verified" }}
+                tintColor={theme.accent}
+                size={36}
+              />
+            </View>
+          )}
+          <ThemedText type="title" style={styles.headingText}>Training plan</ThemedText>
+          <ThemedText themeColor="textSecondary" style={styles.headingText}>
             {plan ? "Your plan at a glance" : "Build a plan for your next race"}
           </ThemedText>
-        </ThemedView>
+        </Card>
 
         {isScreenLoading ? (
           <ThemedText themeColor="textSecondary">
@@ -83,28 +93,25 @@ export default function HomeScreen() {
           </ThemedText>
         ) : plan ? (
           <>
-            <Card style={styles.card}>
-              <ThemedText type="label">Plan summary</ThemedText>
-              <View style={styles.summaryRows}>
-                <SummaryRow label="Duration" value={`${weekCount} weeks`} />
-                <SummaryRow
-                  label="Weekly distance"
-                  value={`${plan.starting_weekly_km.toFixed(1)} km to ${plan.peak_weekly_km.toFixed(1)} km`}
-                />
-                <SummaryRow
-                  label="Race date"
-                  value={formatDate(plan.race_date)}
-                />
+            <View style={styles.summary}>
+              <ThemedText type="headline">Plan summary</ThemedText>
+              <View style={styles.metricRow}>
+                <SummaryTile label="Duration" value={`${weekCount} weeks`} metric compact />
+                <SummaryTile label="Race date" value={formatDate(plan.race_date)} compact />
               </View>
+              <SummaryTile
+                label="Weekly distance"
+                value={`${plan.starting_weekly_km.toFixed(1)} km to ${plan.peak_weekly_km.toFixed(1)} km`}
+              />
               {!plan.reached_goal && (
                 <ThemedText type="subhead" themeColor="textSecondary">
                   This plan does not fully reach your goal distance.
                 </ThemedText>
               )}
-            </Card>
+            </View>
 
             <Card style={styles.card}>
-              <ThemedText type="label">Week 1</ThemedText>
+              <ThemedText type="headline">Week 1</ThemedText>
               {firstWeekSessions.length > 0 ? (
                 firstWeekSessions.map((session) => (
                   <SessionRow
@@ -139,7 +146,7 @@ export default function HomeScreen() {
         )}
 
         {(actionError ?? error) && (
-          <ThemedText type="subhead" themeColor="textSecondary">
+          <ThemedText type="subhead" themeColor="error">
             {actionError ?? error}
           </ThemedText>
         )}
@@ -157,16 +164,26 @@ export default function HomeScreen() {
   )
 }
 
-function SummaryRow({ label, value }: { label: string; value: string }) {
+function SummaryTile({
+  label,
+  value,
+  metric = false,
+  compact = false,
+}: {
+  label: string
+  value: string
+  metric?: boolean
+  compact?: boolean
+}) {
   return (
-    <View style={styles.summaryRow}>
-      <ThemedText type="subhead" themeColor="textSecondary">
+    <Card style={[styles.metricTile, compact && styles.compactTile]}>
+      <ThemedText type="labelSmall" themeColor="textSecondary" style={styles.metricLabel}>
         {label}
       </ThemedText>
-      <ThemedText type="label" style={styles.summaryValue}>
+      <ThemedText type={metric ? "metric" : "headline"}>
         {value}
       </ThemedText>
-    </View>
+    </Card>
   )
 }
 
@@ -177,17 +194,21 @@ function SessionRow({
   date: string
   distanceKm: number
 }) {
+  const theme = useTheme()
   const sessionDate = new Date(`${date}T12:00:00`)
   const weekday = new Intl.DateTimeFormat(undefined, {
     weekday: "long",
   }).format(sessionDate)
 
   return (
-    <View style={styles.sessionRow}>
-      <ThemedText>
-        {weekday}, {formatDate(date)}
-      </ThemedText>
-      <ThemedText type="label">{distanceKm.toFixed(1)} km</ThemedText>
+    <View style={[styles.sessionRow, { backgroundColor: theme.surfaceLow }]}>
+      <View style={styles.sessionDate}>
+        <View style={[styles.sessionDot, { backgroundColor: theme.secondary }]} />
+        <ThemedText style={styles.sessionDateText}>
+          {weekday}, {formatDate(date)}
+        </ThemedText>
+      </View>
+      <ThemedText type="headline">{distanceKm.toFixed(1)} km</ThemedText>
     </View>
   )
 }
@@ -211,35 +232,69 @@ const styles = StyleSheet.create({
   container: {
     maxWidth: MaxContentWidth,
     flexGrow: 1,
-    paddingHorizontal: Spacing.four,
+    minWidth: 0,
+    paddingHorizontal: Spacing.three,
     gap: Spacing.four,
   },
   heading: {
+    alignItems: "center",
     gap: Spacing.two,
-    paddingTop: Spacing.four,
+    padding: Spacing.four,
+    marginTop: Spacing.three,
+  },
+  headingIcon: {
+    alignItems: "center",
+    justifyContent: "center",
+    borderRadius: Radius.full,
+    padding: Spacing.three,
+    marginBottom: Spacing.two,
+  },
+  headingText: {
+    textAlign: "center",
   },
   card: {
     alignSelf: "stretch",
   },
-  summaryRows: {
-    gap: Spacing.three,
+  summary: {
+    gap: Spacing.two,
   },
-  summaryRow: {
+  metricRow: {
     flexDirection: "row",
-    flexWrap: "wrap",
-    justifyContent: "space-between",
-    alignItems: "flex-start",
-    gap: Spacing.three,
+    gap: Spacing.two,
   },
-  summaryValue: {
-    flexShrink: 1,
-    textAlign: "right",
+  metricTile: {
+    minWidth: 0,
+    gap: Spacing.two,
+  },
+  compactTile: {
+    flex: 1,
+  },
+  metricLabel: {
+    textTransform: "uppercase",
   },
   sessionRow: {
     flexDirection: "row",
     flexWrap: "wrap",
     justifyContent: "space-between",
     alignItems: "center",
-    gap: Spacing.three,
+    gap: Spacing.two,
+    borderRadius: Radius.md,
+    borderCurve: "continuous",
+    padding: Spacing.two,
+  },
+  sessionDate: {
+    flexDirection: "row",
+    alignItems: "center",
+    flexShrink: 1,
+    minWidth: 0,
+    gap: Spacing.two,
+  },
+  sessionDateText: {
+    flexShrink: 1,
+  },
+  sessionDot: {
+    width: Spacing.two,
+    height: Spacing.two,
+    borderRadius: Radius.full,
   },
 })

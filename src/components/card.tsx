@@ -19,10 +19,10 @@ export function Card({ children, elevated = false, style }: CardProps) {
         {
           backgroundColor: theme.surface,
           borderCurve: "continuous",
-          borderRadius: Radius.md,
+          borderRadius: Radius.lg,
           boxShadow: elevated ? Shadow.raised : undefined,
           gap: Spacing.three,
-          padding: Spacing.four,
+          padding: Spacing.three,
         },
         style,
       ]}

@@ -21,9 +21,8 @@ export function ThemedText({
   return (
     <Text
       style={[
-        { color: theme[themeColor ?? "text"] },
         Type[type],
-        type === "link" && { color: theme.accent },
+        { color: theme[themeColor ?? (type === "link" ? "accentBright" : "text")] },
         style,
       ]}
       {...rest}

@@ -1,19 +1,30 @@
-import { Image } from 'expo-image';
 import * as SplashScreen from 'expo-splash-screen';
-import { useState } from 'react';
-import { Dimensions, StyleSheet, View } from 'react-native';
+import { useRef, useState } from 'react';
+import { Dimensions, StyleSheet, Text, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
+
+import { Colors, Fonts } from '@/constants/theme';
 
 const INITIAL_SCALE_FACTOR = Dimensions.get('screen').height / 90;
 const DURATION = 600;
 
-export function AnimatedSplashOverlay() {
+type AnimatedSplashOverlayProps = {
+  fontsLoaded?: boolean;
+  fontError?: Error | null;
+};
+
+export function AnimatedSplashOverlay({
+  fontsLoaded = true,
+  fontError = null,
+}: AnimatedSplashOverlayProps) {
   const [animate, setAnimate] = useState(false);
   const [visible, setVisible] = useState(true);
+  const hideStarted = useRef(false);
 
   if (!visible) return null;
 
+  const fontStatus = fontError ? 'error' : fontsLoaded ? 'loaded' : 'pending';
   const splashKeyframe = new Keyframe({
     0: {
       transform: [{ scale: 1 }],
@@ -33,7 +44,24 @@ export function AnimatedSplashOverlay() {
     },
   });
 
-  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
+  const brand = (
+    <Text
+      accessibilityRole="header"
+      style={{ color: Colors.dark.text, fontFamily: Fonts.sora.extraBold, fontSize: 24 }}
+    >
+      RUNING ADJUSTER
+    </Text>
+  );
+  const diagnostic = (
+    <View style={styles.diagnostic}>
+      <Text accessibilityRole="header" style={styles.diagnosticTitle}>
+        Runing Adjuster could not load its fonts.
+      </Text>
+      <Text selectable style={styles.diagnosticCause}>
+        {fontError?.message ?? 'Unknown font loading error.'}
+      </Text>
+    </View>
+  );
 
   return animate ? (
     <Animated.View
@@ -44,22 +72,43 @@ export function AnimatedSplashOverlay() {
         }
       })}
       style={styles.splashOverlay}>
-      {image}
+      {brand}
     </Animated.View>
   ) : (
     <View
+      key={fontStatus}
       onLayout={() => {
-        SplashScreen.hideAsync().finally(() => {
-          setAnimate(true);
-        });
+        if (fontStatus === 'pending' || hideStarted.current) return;
+        hideStarted.current = true;
+        SplashScreen.hideAsync()
+          .catch((error: unknown) => {
+            console.error('Failed to hide native splash screen:', error);
+          })
+          .finally(() => {
+            if (fontStatus === 'loaded') setAnimate(true);
+          });
       }}
       style={styles.splashOverlay}>
-      {image}
+      {fontStatus === 'error' ? diagnostic : fontStatus === 'loaded' ? brand : null}
     </View>
   );
 }
 
-const keyframe = new Keyframe({
+export function AnimatedIcon() {
+  return (
+    <View style={styles.iconContainer}>
+      <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow} />
+      <Animated.View entering={iconKeyframe.duration(DURATION)} style={styles.background} />
+      <Animated.View entering={brandKeyframe.duration(DURATION)} style={styles.imageContainer}>
+        <Text accessibilityRole="header" style={styles.brandMark}>
+          Runing{"\n"}Adjuster
+        </Text>
+      </Animated.View>
+    </View>
+  );
+}
+
+const iconKeyframe = new Keyframe({
   0: {
     transform: [{ scale: INITIAL_SCALE_FACTOR }],
   },
@@ -69,7 +118,7 @@ const keyframe = new Keyframe({
   },
 });
 
-const logoKeyframe = new Keyframe({
+const brandKeyframe = new Keyframe({
   0: {
     transform: [{ scale: 1.3 }],
     opacity: 0,
@@ -95,52 +144,60 @@ const glowKeyframe = new Keyframe({
   },
 });
 
-export function AnimatedIcon() {
-  return (
-    <View style={styles.iconContainer}>
-      <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
-        <Image style={styles.glow} source={require('@/assets/images/logo-glow.png')} />
-      </Animated.View>
-
-      <Animated.View entering={keyframe.duration(DURATION)} style={styles.background} />
-      <Animated.View style={styles.imageContainer} entering={logoKeyframe.duration(DURATION)}>
-        <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />
-      </Animated.View>
-    </View>
-  );
-}
-
 const styles = StyleSheet.create({
   imageContainer: {
-    justifyContent: 'center',
     alignItems: 'center',
-  },
-  glow: {
-    width: 201,
-    height: 201,
-    position: 'absolute',
+    justifyContent: 'center',
+    zIndex: 1,
   },
   iconContainer: {
     justifyContent: 'center',
     alignItems: 'center',
+    backgroundColor: Colors.dark.background,
     width: 128,
     height: 128,
-    zIndex: 100,
   },
-  image: {
-    width: 76,
-    height: 71,
+  brandMark: {
+    color: Colors.dark.text,
+    fontFamily: Fonts.sora.extraBold,
+    fontSize: 16,
+    textAlign: 'center',
+  },
+  glow: {
+    position: 'absolute',
+    width: 201,
+    height: 201,
+    borderRadius: 101,
+    backgroundColor: Colors.dark.surfaceLow,
+    opacity: 0.6,
   },
   background: {
-    borderRadius: 40,
-    experimental_backgroundImage: `linear-gradient(180deg, #3C9FFE, #0274DF)`,
+    position: 'absolute',
     width: 128,
     height: 128,
-    position: 'absolute',
+    borderRadius: 40,
+    backgroundColor: Colors.dark.surfaceLow,
+  },
+  diagnostic: {
+    alignItems: 'center',
+    gap: 12,
+    maxWidth: 320,
+    padding: 24,
+  },
+  diagnosticCause: {
+    color: Colors.dark.textSecondary,
+    fontSize: 14,
+    textAlign: 'center',
+  },
+  diagnosticTitle: {
+    color: Colors.dark.text,
+    fontSize: 16,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   splashOverlay: {
     ...StyleSheet.absoluteFill,
-    backgroundColor: '#208AEF',
+    backgroundColor: Colors.dark.background,
     alignItems: 'center',
     justifyContent: 'center',
     zIndex: 1000,

@@ -1,61 +1,122 @@
-/**
- * Below are the colors that are used in the app. The colors are defined in the light and dark mode.
- * There are many other ways to style your app. For example, [Nativewind](https://www.nativewind.dev/), [Tamagui](https://tamagui.dev/), [unistyles](https://reactnativeunistyles.vercel.app), etc.
- */
-
 import "@/global.css"
 
 import { Platform } from "react-native"
 
+const darkColors = {
+  background: "#10141a",
+  surfaceLowest: "#0a0e14",
+  surfaceLow: "#181c22",
+  surface: "#1c2026",
+  surfaceHigh: "#262a31",
+  surfaceSelected: "#262a31",
+  surfaceHighest: "#31353c",
+  border: "#5b4039",
+  outline: "#ab8980",
+  text: "#dfe2eb",
+  textSecondary: "#e4beb4",
+  error: "#ffb4ab",
+  errorContainer: "#93000a",
+  success: "#abd600",
+  accent: "#ff5722",
+  accentBright: "#ffb5a0",
+  onAccent: "#541200",
+  secondary: "#00e3fd",
+  secondaryBright: "#bdf4ff",
+  tertiary: "#abd600",
+  progress: "#00e3fd",
+} as const
+
 export const Colors = {
-  light: {
-    background: "#F8F6F2",
-    surface: "#FFFFFF",
-    surfaceSelected: "#EFEBE5",
-    border: "#E1DBD2",
-    text: "#242629",
-    textSecondary: "#686C70",
-    error: "#D1433A",
-    accent: "#FF5C39",
-    onAccent: "#FFFFFF",
-    progress: "#0F8A72",
-  },
-  dark: {
-    background: "#171B1D",
-    surface: "#22282A",
-    surfaceSelected: "#2B3335",
-    border: "#394244",
-    text: "#F2F0EA",
-    textSecondary: "#A6ADAC",
-    error: "#FF6B5E",
-    accent: "#FF7452",
-    onAccent: "#FFFFFF",
-    progress: "#27A98B",
-  },
+  light: darkColors,
+  dark: darkColors,
 } as const
 
 export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark
 
+export const Fonts = {
+  sora: {
+    semiBold: "Sora_600SemiBold",
+    bold: "Sora_700Bold",
+    extraBold: "Sora_800ExtraBold",
+  },
+  hankenGrotesk: {
+    regular: "HankenGrotesk_400Regular",
+    medium: "HankenGrotesk_500Medium",
+    semiBold: "HankenGrotesk_600SemiBold",
+  },
+} as const
+
 export const Type = {
-  largeTitle: { fontSize: 34, lineHeight: 41, fontWeight: 700 },
-  title: { fontSize: 28, lineHeight: 34, fontWeight: 700 },
-  headline: { fontSize: 17, lineHeight: 22, fontWeight: 600 },
-  body: { fontSize: 16, lineHeight: 24, fontWeight: 400 },
-  label: { fontSize: 15, lineHeight: 20, fontWeight: 600 },
-  subhead: { fontSize: 14, lineHeight: 20, fontWeight: 500 },
-  caption: { fontSize: 12, lineHeight: 16, fontWeight: 500 },
-  link: {
-    fontSize: 15,
+  largeTitle: {
+    fontFamily: Fonts.sora.bold,
+    fontSize: 32,
+    lineHeight: 38,
+  },
+  title: {
+    fontFamily: Fonts.sora.semiBold,
+    fontSize: 24,
+    lineHeight: 30,
+  },
+  headline: {
+    fontFamily: Fonts.sora.semiBold,
+    fontSize: 18,
+    lineHeight: 24,
+  },
+  body: {
+    fontFamily: Fonts.hankenGrotesk.regular,
+    fontSize: 14,
     lineHeight: 20,
-    fontWeight: 600,
-    color: Colors.light.accent,
+  },
+  bodyLarge: {
+    fontFamily: Fonts.hankenGrotesk.regular,
+    fontSize: 16,
+    lineHeight: 24,
+  },
+  label: {
+    fontFamily: Fonts.sora.semiBold,
+    fontSize: 12,
+    lineHeight: 16,
+    letterSpacing: 0.48,
+  },
+  subhead: {
+    fontFamily: Fonts.hankenGrotesk.medium,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  caption: {
+    fontFamily: Fonts.sora.bold,
+    fontSize: 10,
+    lineHeight: 14,
+    letterSpacing: 0.6,
+  },
+  labelSmall: {
+    fontFamily: Fonts.sora.bold,
+    fontSize: 10,
+    lineHeight: 14,
+    letterSpacing: 0.6,
+  },
+  metric: {
+    fontFamily: Fonts.sora.bold,
+    fontSize: 28,
+    lineHeight: 32,
+  },
+  metricLarge: {
+    fontFamily: Fonts.sora.bold,
+    fontSize: 48,
+    lineHeight: 48,
+  },
+  link: {
+    fontFamily: Fonts.hankenGrotesk.semiBold,
+    fontSize: 16,
+    lineHeight: 24,
+    color: Colors.dark.accentBright,
   },
 } as const
 
 export const Radius = {
-  sm: 8,
-  md: 12,
-  lg: 20,
+  sm: 4,
+  md: 8,
+  lg: 12,
   full: 9999,
 } as const
 
@@ -70,31 +131,6 @@ export const Motion = {
   slow: 400,
 } as const
 
-export const Fonts = Platform.select({
-  ios: {
-    /** iOS `UIFontDescriptorSystemDesignDefault` */
-    sans: "system-ui",
-    /** iOS `UIFontDescriptorSystemDesignSerif` */
-    serif: "ui-serif",
-    /** iOS `UIFontDescriptorSystemDesignRounded` */
-    rounded: "ui-rounded",
-    /** iOS `UIFontDescriptorSystemDesignMonospaced` */
-    mono: "ui-monospace",
-  },
-  default: {
-    sans: "normal",
-    serif: "serif",
-    rounded: "normal",
-    mono: "monospace",
-  },
-  web: {
-    sans: "var(--font-display)",
-    serif: "var(--font-serif)",
-    rounded: "var(--font-rounded)",
-    mono: "var(--font-mono)",
-  },
-})
-
 export const Spacing = {
   half: 2,
   one: 4,
@@ -102,7 +138,7 @@ export const Spacing = {
   three: 16,
   four: 24,
   five: 32,
-  six: 64,
+  six: 32,
 } as const
 
 export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0

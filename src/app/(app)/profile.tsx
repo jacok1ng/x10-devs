@@ -1,7 +1,7 @@
 import { Host, Picker } from "@expo/ui"
 import { useEffect, useState } from "react"
-import { Keyboard, Pressable, StyleSheet } from "react-native"
-import { SafeAreaView } from "react-native-safe-area-context"
+import { KeyboardAvoidingView, Platform, ScrollView, StyleSheet, View } from "react-native"
+import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context"
 
 import { Button } from "@/components/button"
 import { Card } from "@/components/card"
@@ -9,9 +9,10 @@ import { RaceDateField } from "@/components/race-date-field"
 import { TextField } from "@/components/text-field"
 import { ThemedText } from "@/components/themed-text"
 import { ThemedView } from "@/components/themed-view"
-import { MaxContentWidth, Spacing } from "@/constants/theme"
+import { BottomTabInset, MaxContentWidth, Radius, Spacing } from "@/constants/theme"
 import { useAuth } from "@/hooks/use-auth"
 import { useProfile } from "@/hooks/use-profile"
+import { useTheme } from "@/hooks/use-theme"
 import {
   GOAL_TYPE_PRESET_KM,
   type ExperienceLevel,
@@ -30,6 +31,8 @@ function minRaceDate() {
 export default function ProfileScreen() {
   const { signOut } = useAuth()
   const { profile, isLoading, saveProfile } = useProfile()
+  const theme = useTheme()
+  const insets = useSafeAreaInsets()
 
   const [mileageText, setMileageText] = useState("")
   const [experienceLevel, setExperienceLevel] =
@@ -123,96 +126,121 @@ export default function ProfileScreen() {
   }
 
   return (
-    <Pressable style={styles.container} onPress={Keyboard.dismiss}>
-      <ThemedView style={styles.container}>
-        <SafeAreaView style={styles.safeArea}>
-          <ThemedText type="title" style={styles.title}>
-            Profile
-          </ThemedText>
+    <ThemedView style={styles.container}>
+      <SafeAreaView style={styles.container} edges={["top", "left", "right"]}>
+        <KeyboardAvoidingView
+          style={styles.container}
+          behavior={Platform.OS === "ios" ? "padding" : undefined}
+        >
+          <ScrollView
+            contentContainerStyle={[styles.safeArea, { paddingBottom: insets.bottom + BottomTabInset + Spacing.four }]}
+            keyboardShouldPersistTaps="handled"
+            keyboardDismissMode="on-drag"
+          >
+            <ThemedText type="title" style={styles.title}>
+              Profile
+            </ThemedText>
 
-          <Card style={styles.form}>
-            <TextField
-              label="Current mileage (km/week)"
-              value={mileageText}
-              onChangeText={setMileageText}
-              placeholder="e.g. 20"
-              keyboardType="decimal-pad"
-              error={
-                mileageText && !mileageValid
-                  ? "Enter a number between 0 and 300."
-                  : undefined
-              }
-            />
-
-            <ThemedText type="label">Experience level</ThemedText>
-            <Host matchContents={{ vertical: true }} style={styles.host}>
-              <Picker
-                selectedValue={experienceLevel}
-                onValueChange={setExperienceLevel}
-              >
-                <Picker.Item label="Beginner" value="beginner" />
-                <Picker.Item label="Intermediate" value="intermediate" />
-                <Picker.Item label="Advanced" value="advanced" />
-              </Picker>
-            </Host>
-
-            <ThemedText type="label">Goal</ThemedText>
-            <Host matchContents={{ vertical: true }} style={styles.host}>
-              <Picker selectedValue={goalType} onValueChange={setGoalType}>
-                <Picker.Item label="5K" value="5k" />
-                <Picker.Item label="10K" value="10k" />
-                <Picker.Item label="Half Marathon" value="half_marathon" />
-                <Picker.Item label="Marathon" value="marathon" />
-                <Picker.Item label="Custom" value="custom" />
-              </Picker>
-            </Host>
-
-            {goalType === "custom" ? (
+            <Card style={styles.form}>
               <TextField
-                label="Goal distance (km)"
-                value={customKmText}
-                onChangeText={setCustomKmText}
-                placeholder="e.g. 15"
+                label="Current mileage (km/week)"
+                value={mileageText}
+                onChangeText={setMileageText}
+                placeholder="e.g. 20"
                 keyboardType="decimal-pad"
                 error={
-                  customKmText && !customKmValid
-                    ? "Enter a number greater than 0."
+                  mileageText && !mileageValid
+                    ? "Enter a number between 0 and 300."
                     : undefined
                 }
               />
-            ) : null}
 
-            <ThemedText type="label">Race date</ThemedText>
-            <RaceDateField value={raceDate} onValueChange={setRaceDate} />
-            {raceDate && !raceDateValid ? (
-              <ThemedText type="subhead" themeColor="error">
-                Race date must be at least 7 days from today.
-              </ThemedText>
-            ) : null}
+              <View style={styles.field}>
+                <ThemedText type="label">Experience level</ThemedText>
+                <Host
+                  matchContents={{ vertical: true }}
+                  colorScheme="dark"
+                  seedColor={theme.accentBright}
+                  style={[styles.host, { backgroundColor: theme.surfaceHigh }]}
+                >
+                  <Picker
+                    selectedValue={experienceLevel}
+                    onValueChange={setExperienceLevel}
+                  >
+                    <Picker.Item label="Beginner" value="beginner" />
+                    <Picker.Item label="Intermediate" value="intermediate" />
+                    <Picker.Item label="Advanced" value="advanced" />
+                  </Picker>
+                </Host>
+              </View>
 
-            {error ? (
-              <ThemedText type="subhead" themeColor="textSecondary">
-                {error}
-              </ThemedText>
-            ) : null}
-            {savedMessage ? (
-              <ThemedText type="subhead" themeColor="textSecondary">
-                {savedMessage}
-              </ThemedText>
-            ) : null}
+              <View style={styles.field}>
+                <ThemedText type="label">Goal</ThemedText>
+                <Host
+                  matchContents={{ vertical: true }}
+                  colorScheme="dark"
+                  seedColor={theme.accentBright}
+                  style={[styles.host, { backgroundColor: theme.surfaceHigh }]}
+                >
+                  <Picker selectedValue={goalType} onValueChange={setGoalType}>
+                    <Picker.Item label="5K" value="5k" />
+                    <Picker.Item label="10K" value="10k" />
+                    <Picker.Item label="Half Marathon" value="half_marathon" />
+                    <Picker.Item label="Marathon" value="marathon" />
+                    <Picker.Item label="Custom" value="custom" />
+                  </Picker>
+                </Host>
+              </View>
 
-            <Button
-              title="Save"
-              variant="primary"
-              loading={isSubmitting}
-              disabled={isSubmitting || !canSave}
-              onPress={handleSave}
-            />
-            <Button title="Sign out" variant="ghost" onPress={signOut} />
-          </Card>
-        </SafeAreaView>
-      </ThemedView>
-    </Pressable>
+              {goalType === "custom" ? (
+                <TextField
+                  label="Goal distance (km)"
+                  value={customKmText}
+                  onChangeText={setCustomKmText}
+                  placeholder="e.g. 15"
+                  keyboardType="decimal-pad"
+                  error={
+                    customKmText && !customKmValid
+                      ? "Enter a number greater than 0."
+                      : undefined
+                  }
+                />
+              ) : null}
+
+              <View style={styles.field}>
+                <ThemedText type="label">Race date</ThemedText>
+                <RaceDateField value={raceDate} onValueChange={setRaceDate} />
+              </View>
+              {raceDate && !raceDateValid ? (
+                <ThemedText type="subhead" themeColor="error">
+                  Race date must be at least 7 days from today.
+                </ThemedText>
+              ) : null}
+
+              {error ? (
+                <ThemedText type="subhead" themeColor="error" accessibilityLiveRegion="polite">
+                  {error}
+                </ThemedText>
+              ) : null}
+              {savedMessage ? (
+                <ThemedText type="subhead" themeColor="success" accessibilityLiveRegion="polite">
+                  {savedMessage}
+                </ThemedText>
+              ) : null}
+
+              <Button
+                title="Save"
+                variant="primary"
+                loading={isSubmitting}
+                disabled={isSubmitting || !canSave}
+                onPress={handleSave}
+              />
+              <Button title="Sign out" variant="ghost" onPress={signOut} />
+            </Card>
+          </ScrollView>
+        </KeyboardAvoidingView>
+      </SafeAreaView>
+    </ThemedView>
   )
 }
 
@@ -221,11 +249,10 @@ const styles = StyleSheet.create({
     flex: 1,
   },
   safeArea: {
-    flex: 1,
     width: "100%",
     maxWidth: MaxContentWidth,
     alignSelf: "center",
-    paddingHorizontal: Spacing.four,
+    paddingHorizontal: Spacing.three,
     paddingTop: Spacing.four,
     gap: Spacing.four,
   },
@@ -237,5 +264,11 @@ const styles = StyleSheet.create({
   },
   host: {
     width: "100%",
+    borderRadius: Radius.lg,
+    borderCurve: "continuous",
+    paddingHorizontal: Spacing.two,
+  },
+  field: {
+    gap: Spacing.two,
   },
 })

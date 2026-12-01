@@ -7,7 +7,7 @@ import {
   type TextStyle,
 } from 'react-native';
 
-import { Radius, Spacing } from '@/constants/theme';
+import { Radius, Spacing, Type } from '@/constants/theme';
 import { useTheme } from '@/hooks/use-theme';
 
 import { ThemedText } from './themed-text';
@@ -32,7 +32,7 @@ export function TextField({
 }: TextFieldProps) {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
-  const borderColor = error ? theme.error : focused ? theme.accent : theme.border;
+  const borderColor = error ? theme.error : focused ? theme.accentBright : theme.outline;
 
   return (
     <View style={{ gap: Spacing.two }}>
@@ -52,13 +52,14 @@ export function TextField({
         placeholderTextColor={theme.textSecondary}
         style={[
           {
-            backgroundColor: theme.surface,
+            ...Type.bodyLarge,
+            backgroundColor: theme.surfaceHigh,
             borderColor,
             borderCurve: 'continuous',
-            borderRadius: Radius.md,
-            borderWidth: 1,
+            borderRadius: Radius.lg,
+            borderWidth: focused ? 2 : 1,
             color: theme.text,
-            minHeight: multiline ? 112 : undefined,
+            minHeight: multiline ? 112 : 48,
             paddingHorizontal: Spacing.three,
             paddingVertical: Spacing.two,
             textAlignVertical: multiline ? 'top' : undefined,
@@ -67,7 +68,7 @@ export function TextField({
         ]}
       />
       {error ? (
-        <ThemedText type="subhead" style={{ color: theme.error }}>
+        <ThemedText type="subhead" themeColor="error" accessibilityLiveRegion="polite">
           {error}
         </ThemedText>
       ) : hint ? (

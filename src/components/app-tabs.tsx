@@ -1,11 +1,9 @@
 import { NativeTabs } from "expo-router/unstable-native-tabs"
-import { useColorScheme } from "react-native"
 
-import { Colors } from "@/constants/theme"
+import { Colors, Fonts } from "@/constants/theme"
 
 export default function AppTabs() {
-  const scheme = useColorScheme()
-  const colors = Colors[scheme === "unspecified" ? "light" : scheme]
+  const colors = Colors.dark
 
   return (
     <NativeTabs
@@ -13,8 +11,8 @@ export default function AppTabs() {
       indicatorColor={colors.surfaceSelected}
       iconColor={{ default: colors.textSecondary, selected: colors.accent }}
       labelStyle={{
-        default: { color: colors.textSecondary },
-        selected: { color: colors.accent },
+        default: { color: colors.textSecondary, fontFamily: Fonts.sora.semiBold },
+        selected: { color: colors.accent, fontFamily: Fonts.sora.semiBold },
       }}
     >
       <NativeTabs.Trigger name="index">

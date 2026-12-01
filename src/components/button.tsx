@@ -1,3 +1,4 @@
+import { useState } from "react"
 import {
   ActivityIndicator,
   Pressable,
@@ -39,6 +40,7 @@ export function Button({
   onPress,
 }: ButtonProps) {
   const theme = useTheme()
+  const [focused, setFocused] = useState(false)
   const unavailable = disabled || loading
   const backgroundColor =
     variant === "primary"
@@ -51,7 +53,7 @@ export function Button({
       ? theme.onAccent
       : variant === "secondary"
         ? theme.text
-        : theme.accent
+        : theme.accentBright
 
   return (
     <Pressable
@@ -60,14 +62,21 @@ export function Button({
       accessibilityState={{ disabled: unavailable, busy: loading }}
       disabled={unavailable}
       onPress={onPress}
+      onFocus={() => setFocused(true)}
+      onBlur={() => setFocused(false)}
       style={({ pressed }) => [
         {
           alignItems: "center",
           backgroundColor,
-          borderCurve: "continuous",
-          borderRadius: Radius.md,
+          borderColor:
+            (pressed || focused) && !unavailable
+              ? variant === "primary" ? theme.onAccent : theme.text
+              : "transparent",
+          borderRadius: Radius.full,
+          borderWidth: 2,
           justifyContent: "center",
-          opacity: unavailable ? 0.5 : pressed ? 0.85 : 1,
+          minHeight: size === "md" && variant === "primary" ? 56 : 48,
+          opacity: unavailable ? 0.6 : 1,
           transform: [{ scale: pressed && !unavailable ? 0.98 : 1 }],
         },
         sizeStyles[size],
@@ -77,7 +86,7 @@ export function Button({
       {loading ? (
         <ActivityIndicator color={foregroundColor} />
       ) : (
-        <ThemedText type="label" style={{ color: foregroundColor }}>
+        <ThemedText type="label" style={{ color: foregroundColor, textAlign: "center" }}>
           {title}
         </ThemedText>
       )}

@@ -2,7 +2,7 @@ import { SymbolView } from "expo-symbols"
 import type { ComponentProps } from "react"
 import { View } from "react-native"
 
-import { Spacing } from "@/constants/theme"
+import { Radius, Spacing } from "@/constants/theme"
 import { useTheme } from "@/hooks/use-theme"
 
 import { ThemedText } from "./themed-text"
@@ -18,7 +18,9 @@ export function EmptyState({ icon, title, description }: EmptyStateProps) {
 
   return (
     <View style={{ alignItems: "center", gap: Spacing.two }}>
-      <SymbolView name={icon} size={32} tintColor={theme.accent} />
+      <View style={{ backgroundColor: theme.surfaceHigh, borderRadius: Radius.full, padding: Spacing.three }}>
+        <SymbolView name={icon} size={32} tintColor={theme.accentBright} />
+      </View>
       <ThemedText type="headline" style={{ textAlign: "center" }}>
         {title}
       </ThemedText>
