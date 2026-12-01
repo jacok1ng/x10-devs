@@ -1,4 +1,4 @@
-import { useState } from "react"
+import { useRef, useState } from "react"
 import {
   KeyboardAvoidingView,
   Platform,
@@ -35,7 +35,15 @@ export default function CalendarScreen() {
     ...safeAreaInsets,
     bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
   }
-  const { plan, sessions, isLoading, error, confirmSession } = useTrainingPlan()
+  const {
+    plan,
+    sessions,
+    isLoading,
+    error,
+    confirmSession,
+    updateSessionDistance,
+    deleteSession,
+  } = useTrainingPlan()
   const sessionsByWeek = new Map<number, TrainingSessionRow[]>()
 
   for (const session of sessions) {
@@ -135,6 +143,8 @@ export default function CalendarScreen() {
                             )
                           }
                           confirmSession={confirmSession}
+                          updateSessionDistance={updateSessionDistance}
+                          deleteSession={deleteSession}
                         />
                       ))}
                   </Card>
@@ -153,6 +163,8 @@ function SessionRow({
   expanded,
   onToggle,
   confirmSession,
+  updateSessionDistance,
+  deleteSession,
 }: {
   session: TrainingSessionRow
   expanded: boolean
@@ -161,11 +173,29 @@ function SessionRow({
     sessionId: string,
     input: { tempo: string | null; notes: string | null },
   ) => Promise<{ error: string | null }>
+  updateSessionDistance: (
+    sessionId: string,
+    distanceKm: number,
+  ) => Promise<{ error: string | null }>
+  deleteSession: (sessionId: string) => Promise<{ error: string | null }>
 }) {
+  const [distance, setDistance] = useState(String(session.distance_km))
   const [tempo, setTempo] = useState(session.tempo ?? "")
   const [notes, setNotes] = useState(session.notes ?? "")
-  const [isSubmitting, setIsSubmitting] = useState(false)
+  const [pendingAction, setPendingAction] = useState<
+    "confirm" | "save" | "delete" | null
+  >(null)
+  const isSubmitting = pendingAction !== null
   const [submitError, setSubmitError] = useState<string | null>(null)
+  const [isDeleteConfirming, setIsDeleteConfirming] = useState(false)
+  const submissionPending = useRef(false)
+  const parsedDistance = Number(distance)
+  const distanceError =
+    distance.trim() === "" ||
+    !Number.isFinite(parsedDistance) ||
+    parsedDistance < 0
+      ? "Enter a valid distance of 0 km or more"
+      : undefined
   const theme = useTheme()
   const date = new Date(`${session.session_date}T12:00:00`)
   const weekday = new Intl.DateTimeFormat(undefined, {
@@ -178,11 +208,45 @@ function SessionRow({
   }).format(date)
 
   async function handleConfirm() {
+    if (submissionPending.current) {
+      return
+    }
+
+    submissionPending.current = true
     setSubmitError(null)
-    setIsSubmitting(true)
+    setPendingAction("confirm")
     const { error } = await confirmSession(session.id, { tempo, notes })
     setSubmitError(error)
-    setIsSubmitting(false)
+    setPendingAction(null)
+    submissionPending.current = false
+  }
+
+  async function handleSaveDistance() {
+    if (distanceError || submissionPending.current) {
+      return
+    }
+
+    submissionPending.current = true
+    setSubmitError(null)
+    setPendingAction("save")
+    const { error } = await updateSessionDistance(session.id, parsedDistance)
+    setSubmitError(error)
+    setPendingAction(null)
+    submissionPending.current = false
+  }
+
+  async function handleDelete() {
+    if (!isDeleteConfirming || submissionPending.current) {
+      return
+    }
+
+    submissionPending.current = true
+    setSubmitError(null)
+    setPendingAction("delete")
+    const { error } = await deleteSession(session.id)
+    setSubmitError(error)
+    setPendingAction(null)
+    submissionPending.current = false
   }
 
   return (
@@ -195,6 +259,7 @@ function SessionRow({
       <Pressable
         accessibilityRole="button"
         accessibilityState={{ expanded }}
+        disabled={isSubmitting}
         onPress={onToggle}
         style={({ pressed }) => [styles.sessionRow, pressed && styles.pressed]}
       >
@@ -238,15 +303,31 @@ function SessionRow({
           ]}
         >
           <TextField
+            label="Distance (km)"
+            value={distance}
+            onChangeText={setDistance}
+            keyboardType="decimal-pad"
+            editable={!isSubmitting && !isDeleteConfirming}
+            error={distanceError}
+          />
+          <Button
+            title="Save distance"
+            loading={pendingAction === "save"}
+            disabled={isSubmitting || isDeleteConfirming || Boolean(distanceError)}
+            onPress={handleSaveDistance}
+          />
+          <TextField
             label="Tempo (optional)"
             value={tempo}
             onChangeText={setTempo}
+            editable={!isSubmitting && !isDeleteConfirming}
             placeholder="e.g. Easy, tempo, intervals"
           />
           <TextField
             label="Notes (optional)"
             value={notes}
             onChangeText={setNotes}
+            editable={!isSubmitting && !isDeleteConfirming}
             placeholder="Add a note"
             multiline
           />
@@ -261,9 +342,42 @@ function SessionRow({
           ) : null}
           <Button
             title="Confirm"
-            loading={isSubmitting}
+            loading={pendingAction === "confirm"}
+            disabled={isSubmitting || isDeleteConfirming}
             onPress={handleConfirm}
           />
+          {isDeleteConfirming ? (
+            <>
+              <ThemedText type="subhead" themeColor="error">
+                Delete this session? This cannot be undone.
+              </ThemedText>
+              <Button
+                title="Yes, delete session"
+                variant="secondary"
+                style={{ borderColor: theme.error }}
+                loading={pendingAction === "delete"}
+                disabled={isSubmitting}
+                onPress={handleDelete}
+              />
+              <Button
+                title="Cancel"
+                variant="ghost"
+                disabled={isSubmitting}
+                onPress={() => setIsDeleteConfirming(false)}
+              />
+            </>
+          ) : (
+            <Button
+              title="Delete session"
+              variant="secondary"
+              style={{ borderColor: theme.error }}
+              disabled={isSubmitting}
+              onPress={() => {
+                setSubmitError(null)
+                setIsDeleteConfirming(true)
+              }}
+            />
+          )}
         </View>
       ) : null}
     </View>

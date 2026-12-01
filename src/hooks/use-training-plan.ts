@@ -1,4 +1,5 @@
-import { useEffect, useState } from "react"
+import { useFocusEffect } from "expo-router"
+import { useCallback, useRef, useState } from "react"
 
 import { useAuth } from "@/hooks/use-auth"
 import { useProfile } from "@/hooks/use-profile"
@@ -10,6 +11,7 @@ import { SESSIONS_PER_WEEK, WEEKLY_INCREASE_PCT } from "@/types/training-plan"
 type GeneratePlanResult = { error: string | null }
 type ConfirmSessionInput = { tempo: string | null; notes: string | null }
 type ConfirmSessionResult = { error: string | null }
+type MutationResult = { error: string | null }
 
 const MILLISECONDS_PER_DAY = 24 * 60 * 60 * 1000
 
@@ -34,14 +36,16 @@ export function useTrainingPlan() {
   const [sessions, setSessions] = useState<TrainingSessionRow[]>([])
   const [loadedUserId, setLoadedUserId] = useState<string | null>(null)
   const [error, setError] = useState<string | null>(null)
+  const mutationPending = useRef(false)
 
-  useEffect(() => {
+  const fetchPlanOnFocus = useCallback(() => {
     if (isAuthLoading || !session) {
       return
     }
 
     const userId = session.user.id
     let isCurrent = true
+    setLoadedUserId(null)
 
     async function fetchPlan() {
       try {
@@ -110,6 +114,154 @@ export function useTrainingPlan() {
       isCurrent = false
     }
   }, [session, isAuthLoading])
+
+  useFocusEffect(fetchPlanOnFocus)
+
+  async function updateSessionDistance(
+    sessionId: string,
+    distanceKm: number,
+  ): Promise<MutationResult> {
+    if (!session) {
+      return { error: "Not signed in" }
+    }
+
+    if (!Number.isFinite(distanceKm) || distanceKm < 0) {
+      return { error: "Enter a valid distance of 0 km or more" }
+    }
+
+    if (mutationPending.current) {
+      return { error: "Wait for the current change to finish" }
+    }
+
+    mutationPending.current = true
+    setError(null)
+
+    try {
+      const { data: updatedSession, error: updateError } = await supabase
+        .from("training_sessions")
+        .update({ distance_km: distanceKm })
+        .eq("id", sessionId)
+        .eq("user_id", session.user.id)
+        .select("*")
+        .single()
+
+      if (updateError) {
+        setError(updateError.message)
+        return { error: updateError.message }
+      }
+
+      setSessions((currentSessions) =>
+        currentSessions.map((trainingSession) =>
+          trainingSession.id === updatedSession.id &&
+          trainingSession.user_id === session.user.id
+            ? updatedSession
+            : trainingSession,
+        ),
+      )
+      return { error: null }
+    } catch (updateError: unknown) {
+      const message =
+        updateError instanceof Error
+          ? updateError.message
+          : "Unable to update training session"
+      setError(message)
+      return { error: message }
+    } finally {
+      mutationPending.current = false
+    }
+  }
+
+  async function deleteSession(sessionId: string): Promise<MutationResult> {
+    if (!session) {
+      return { error: "Not signed in" }
+    }
+
+    if (mutationPending.current) {
+      return { error: "Wait for the current change to finish" }
+    }
+
+    mutationPending.current = true
+    setError(null)
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("training_sessions")
+        .delete()
+        .eq("id", sessionId)
+        .eq("user_id", session.user.id)
+        .select("id")
+        .single()
+
+      if (deleteError) {
+        setError(deleteError.message)
+        return { error: deleteError.message }
+      }
+
+      setSessions((currentSessions) =>
+        currentSessions.filter(
+          (trainingSession) =>
+            trainingSession.id !== sessionId ||
+            trainingSession.user_id !== session.user.id,
+        ),
+      )
+      return { error: null }
+    } catch (deleteError: unknown) {
+      const message =
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Unable to delete training session"
+      setError(message)
+      return { error: message }
+    } finally {
+      mutationPending.current = false
+    }
+  }
+
+  async function deletePlan(): Promise<MutationResult> {
+    if (!session) {
+      return { error: "Not signed in" }
+    }
+
+    if (mutationPending.current) {
+      return { error: "Wait for the current change to finish" }
+    }
+
+    mutationPending.current = true
+    setError(null)
+
+    try {
+      const { error: deleteError } = await supabase
+        .from("training_plans")
+        .delete()
+        .eq("user_id", session.user.id)
+        .select("id")
+        .single()
+
+      if (deleteError) {
+        setError(deleteError.message)
+        return { error: deleteError.message }
+      }
+
+      setPlan((currentPlan) =>
+        currentPlan?.user_id === session.user.id ? null : currentPlan,
+      )
+      setSessions((currentSessions) =>
+        currentSessions.filter(
+          (trainingSession) => trainingSession.user_id !== session.user.id,
+        ),
+      )
+      return { error: null }
+    } catch (deleteError: unknown) {
+      const message =
+        deleteError instanceof Error
+          ? deleteError.message
+          : "Unable to delete training plan"
+      setError(message)
+      return { error: message }
+    } finally {
+      mutationPending.current = false
+    }
+  }
 
   async function generatePlan(): Promise<GeneratePlanResult> {
     if (!session) {
@@ -271,5 +423,8 @@ export function useTrainingPlan() {
     error: session && loadedUserId === session.user.id ? error : null,
     generatePlan,
     confirmSession,
+    updateSessionDistance,
+    deleteSession,
+    deletePlan,
   }
 }

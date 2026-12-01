@@ -1,5 +1,5 @@
 import { SymbolView } from "expo-symbols"
-import { useState } from "react"
+import { useRef, useState } from "react"
 import { Platform, ScrollView, StyleSheet, View } from "react-native"
 import { useSafeAreaInsets } from "react-native-safe-area-context"
 
@@ -21,9 +21,12 @@ export default function HomeScreen() {
     bottom: safeAreaInsets.bottom + BottomTabInset + Spacing.three,
   }
   const { profile, isLoading: isProfileLoading } = useProfile()
-  const { plan, sessions, isLoading, error, generatePlan } = useTrainingPlan()
+  const { plan, sessions, isLoading, error, generatePlan, deletePlan } = useTrainingPlan()
   const [isGenerating, setIsGenerating] = useState(false)
+  const [isDeleting, setIsDeleting] = useState(false)
+  const [isDeleteConfirming, setIsDeleteConfirming] = useState(false)
   const [actionError, setActionError] = useState<string | null>(null)
+  const actionPending = useRef(false)
 
   const isScreenLoading = isLoading || isProfileLoading
   const isProfileComplete = Boolean(
@@ -34,7 +37,8 @@ export default function HomeScreen() {
     profile.goal_distance_km !== null &&
     profile.race_date !== null,
   )
-  const actionDisabled = isScreenLoading || isGenerating || !isProfileComplete
+  const actionDisabled =
+    isScreenLoading || isGenerating || isDeleting || isDeleteConfirming || !isProfileComplete
   const weekCount = sessions.reduce(
     (latestWeek, session) => Math.max(latestWeek, session.week_number),
     0,
@@ -46,11 +50,34 @@ export default function HomeScreen() {
     )
 
   async function handleGeneratePlan() {
+    if (actionPending.current) {
+      return
+    }
+
+    actionPending.current = true
     setActionError(null)
     setIsGenerating(true)
     const result = await generatePlan()
     setActionError(result.error)
     setIsGenerating(false)
+    actionPending.current = false
+  }
+
+  async function handleDeletePlan() {
+    if (!isDeleteConfirming || actionPending.current) {
+      return
+    }
+
+    actionPending.current = true
+    setActionError(null)
+    setIsDeleting(true)
+    const result = await deletePlan()
+    setActionError(result.error)
+    if (!result.error) {
+      setIsDeleteConfirming(false)
+    }
+    setIsDeleting(false)
+    actionPending.current = false
   }
 
   return (
@@ -158,6 +185,43 @@ export default function HomeScreen() {
             disabled={actionDisabled}
             onPress={handleGeneratePlan}
           />
+        )}
+
+        {plan && !isScreenLoading && (
+          <Card style={styles.summary}>
+            {isDeleteConfirming ? (
+              <>
+                <ThemedText type="subhead" themeColor="error">
+                  Delete your entire plan and all its sessions? This cannot be undone.
+                </ThemedText>
+                <Button
+                  title="Yes, delete entire plan"
+                  variant="secondary"
+                  style={{ borderColor: theme.error }}
+                  loading={isDeleting}
+                  disabled={isGenerating}
+                  onPress={handleDeletePlan}
+                />
+                <Button
+                  title="Cancel"
+                  variant="ghost"
+                  disabled={isDeleting}
+                  onPress={() => setIsDeleteConfirming(false)}
+                />
+              </>
+            ) : (
+              <Button
+                title="Delete training plan"
+                variant="secondary"
+                style={{ borderColor: theme.error }}
+                disabled={isGenerating || isDeleting}
+                onPress={() => {
+                  setActionError(null)
+                  setIsDeleteConfirming(true)
+                }}
+              />
+            )}
+          </Card>
         )}
       </ThemedView>
     </ScrollView>
