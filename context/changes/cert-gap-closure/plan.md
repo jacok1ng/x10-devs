@@ -273,9 +273,9 @@ No new database migration is required for session mileage editing or deleting pl
 
 #### Automated
 
-- [x] 3.1 CI runs `npm run test`
-- [x] 3.2 CI test step is green
-- [x] 3.3 CI lint and typecheck steps remain green
+- [x] 3.1 CI runs `npm run test` — 36a3cea
+- [x] 3.2 CI test step is green — 36a3cea
+- [x] 3.3 CI lint and typecheck steps remain green — 36a3cea
 
 #### Manual
 
